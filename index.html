@@ -753,7 +753,7 @@
         <div class="up-head"><h2>N년 전 오늘 <small id="agoLbl"></small></h2></div>
         <div class="ago" id="agoList"></div>
       </section>
-      <section class="up">
+      <section class="up" id="updSec">
         <div class="up-head"><h2>업데이트 소식</h2><button class="up-more" id="updMore">전체 보기 ↓</button></div>
         <ul class="upd" id="updList"></ul>
       </section>
@@ -2566,16 +2566,7 @@
 
 
   /* 홈: 오늘의 켱 · N년 전 오늘 · 업데이트 소식 */
-  const UPD=[ /* 사이트에 새로 넣은 것: {d:날짜, k:"일정|영상|기사|사진|기능", t:"내용"} — 최신이 위 */
-    {d:"2026-11-29",k:"기능",t:"홈 화면에 오늘의 켱 · N년 전 오늘 · 업데이트 소식 추가"},
-    {d:"2026-11-27",k:"일정",t:"2015–2020 콘서트·방송 28개 추가"},
-    {d:"2026-11-27",k:"일정",t:"〈두 도시 이야기〉 11. 28 헌혈 단관 회차 추가"},
-    {d:"2026-11-27",k:"영상",t:"조간극장3 EP.05 〈렌트〉 대기실 편"},
-    {d:"2026-11-27",k:"일정",t:"지저스 크라이스트 수퍼스타 행사 3개 추가 · 행사 공연장 정리"},
-    {d:"2026-11-27",k:"기능",t:"일정 탭 연도·월 바로 선택"},
-    {d:"2026-11-27",k:"영상",t:"〈두 도시 이야기〉 공연 SPOT"},
-    {d:"2026-11-26",k:"기능",t:"관극 정산 · 봤어요 도장 · 내 관극 기록"},
-    {d:"2026-11-24",k:"기사",t:"뮤지컬 〈쉐도우〉 2027 재연 캐스팅 공개"}
+  const UPD=[ /* 사이트에 새로 넣은 것: {d:"2026-11-29",k:"일정|영상|기사|사진|기능",t:"내용"} — 최신이 위 */
   ];
   const UK={"일정":"#e4c58c","영상":"#e7837d","기사":"#9dbbee","사진":"#d88aa8","기능":"#7fc4b8"};
   const wImgOf=w=>{ const x=w&&works.find(v=>v.y+"|"+v.t===w); return x&&x.img?x:null; };
@@ -2608,7 +2599,7 @@
   }
   document.getElementById("agoList").addEventListener("click",e=>{ const b=e.target.closest(".ago-c"); if(!b) return;
     if(b.dataset.agou){ window.open(b.dataset.agou,"_blank","noopener"); return; } const d=pd(b.dataset.tcal); calY=d.getFullYear(); calM=d.getMonth(); calSel=b.dataset.tcal; location.hash="cal"; });
-  function renderUpd(){ const now=t0();
+  function renderUpd(){ const now=t0(); document.getElementById("updSec").hidden=!UPD.length;
     document.getElementById("updList").innerHTML=UPD.map((u,i)=>{ const nw=(now-pd(u.d))/86400000<=3;
       return `<li class="${i>=5?"more":""}"><span class="d">${+u.d.slice(5,7)}. ${+u.d.slice(8)}</span><span class="k" style="--c:${UK[u.k]||"#a3978a"}">${u.k}</span><span>${esc(u.t)}${nw?`<span class="n">NEW</span>`:""}</span></li>`; }).join("");
     document.getElementById("updMore").hidden=UPD.length<=5; }
