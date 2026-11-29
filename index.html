@@ -2686,7 +2686,7 @@
     for(let i=0;i<42;i++){
       const d=new Date(start); d.setDate(start.getDate()+i);
       if(i>=35 && d.getMonth()!==calM) break;
-      const k=ds(d), evs=list.filter(ev=>onDay(ev,d));
+      const k=ds(d), evs=list.filter(ev=>onDay(ev,d)).sort((a,b)=>(a.tm||"99").localeCompare(b.tm||"99"));
       const rg=evs.filter(ev=>ev.e).sort((a,b)=>a.s.localeCompare(b.s)).map(ev=>`<div class="rg" style="--c:${SK[ev.k]}" title="${esc(ev.t)}">${(k===ev.s||d.getDay()===0||d.getDate()===1)?esc(ev.t.replace(" 공연 기간","")):"&nbsp;"}</div>`).join("");
       const ch=evs.filter(ev=>!ev.e).map(ev=>`<div class="ch${seen[evKey(ev)]?" seen"+(isPlan(ev)?" plan":""):""}" style="--c:${SK[ev.k]}" title="${esc(ev.t)}"${seen[evKey(ev)]?` data-st="${STAMP}"`:""}>${ev.tm?ev.tm+" ":""}${esc(ev.t)}</div>`).join("");
       h+=`<button class="d ${d.getMonth()!==calM?'out':''} ${d.getDay()===0?'su':d.getDay()===6?'sa':''} ${k===key?'td':''} ${k===calSel?'sel':''} ${pairSel.length&&evs.length?'pm':''}" data-d="${k}"><span class="n">${d.getDate()}</span>${rg}${ch}</button>`;
@@ -2698,7 +2698,7 @@
     if(calSel){ items=list.filter(ev=>onDay(ev,pd(calSel))); title=`${fmtD(calSel)} 일정`; }
     else if(pairSel.length){ items=list.slice(); title=`백형훈 × ${pairSel.join(" × ")} 회차`; }
     else { items=list.filter(ev=>ev.e ? (ev.s<=mE && ev.e>=mS) : (ev.s>=mS && ev.s<=mE)); title=`${calM+1}월 일정`; }
-    items.sort((a,b)=>a.s.localeCompare(b.s));
+    items.sort((a,b)=>a.s.localeCompare(b.s)||(a.tm||"99").localeCompare(b.tm||"99"));
     document.getElementById("calSub").textContent=title+` · ${items.length}개`;
     document.getElementById("calList").innerHTML = items.length ? `<ul class="cal-list">${items.map(ev=>{
       const w=ev.w && works.find(x=>x.y+"|"+x.t===ev.w);
