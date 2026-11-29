@@ -370,6 +370,17 @@
   .tl-y b{display:block;font-family:var(--latin);font-size:24px;font-weight:500;line-height:1;color:var(--ink)}
   .tl-y small{display:block;font-size:11px;color:var(--gold);margin-top:6px;line-height:1.35}
   .tl-y .n{font-size:11px;color:var(--mute);margin-top:4px}
+  .tl-y .n2{font-size:10.5px;color:#6f8f89;margin-top:2px}
+  .tl-y .n2 span{display:block;white-space:nowrap}
+  .tl-lane.st{height:22px;margin-top:2px;border-top:1px dashed rgba(255,255,255,.05)}
+  .tl-dot{position:absolute;top:5px;transform:translateX(-50%);width:11px;height:11px;border-radius:50%;border:2px solid var(--c);background:var(--bg);padding:0;cursor:pointer;font:600 9px/1 var(--sans);color:#17130f}
+  .tl-dot.many{width:17px;height:17px;top:2px;background:var(--c);border-color:var(--c)}
+  .tl-dot:hover{transform:translateX(-50%) scale(1.25)}
+  #tlPop .dl{font-size:13px;padding:6px 0;border-top:1px solid var(--line);line-height:1.45}
+  #tlPop .dl:first-of-type{border-top:0}
+  #tlPop .dl i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  #tlPop .dl b{color:var(--gold);font-weight:600;margin-right:4px}
+  #tlPop .dl small{display:block;color:var(--mute);font-size:11.5px;padding-left:14px}
   .tl-track{position:relative;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 1px),rgba(255,255,255,.05) calc(100%/12 - 1px),rgba(255,255,255,.05) calc(100%/12));padding:12px 0 10px}
   .tl-lane{position:relative;height:50px}
   .tl-lane.ev{height:28px}
@@ -1670,8 +1681,10 @@
     {t:"팬미팅 〈인사 vol.2〉",c:"show",d:["2025-09-06"]}
   ];
   const TLNOTE = {2010:"데뷔",2012:"군 복무",2016:"팬텀싱어 3위"};
-  const TLC = {main:["뮤지컬","#c9a46a"],play:["연극","#a07ab8"],tour:["지방·투어","#4f9a90"],tv:["방송 출연","#c2413b"],show:["단독 공연·팬미팅","#c9a46a"]};
-  const tlOn = {main:1,play:1,tour:1,tv:1,show:1};
+  const TLC = {main:["뮤지컬","#c9a46a"],play:["연극","#a07ab8"],tour:["지방·투어","#4f9a90"],tv:["방송 출연","#c2413b"],show:["단독 공연·팬미팅","#c9a46a"],etc:["콘서트·행사","#7fc4b8"],tvx:["방송 전체","#c2413b"]};
+  const tlOn = {main:1,play:1,tour:1,tv:1,show:1,etc:1,tvx:1};
+  /* 타임라인 점: 일정 탭의 행사·방송 (같은 날 같은 제목은 하나로) */
+  let _tld=null; const tld=()=>_tld||(_tld=(()=>{ const m={}; SCHED.forEach(e=>{ if(e.e||!(e.k==="행사"||e.k==="방송")) return; const c=e.k==="행사"?"etc":"tvx", k=e.s+"|"+e.t; if(!m[k]) m[k]={c,s:e.s,t:e.t,pl:e.pl||"",tm:[]}; if(e.tm) m[k].tm.push(e.tm); }); return Object.values(m).sort((a,b)=>a.s.localeCompare(b.s)); })());
   const pd = x => { const [y,m,d]=x.split("-").map(Number); return new Date(y,m-1,d); };
   const fmt = x => { const [y,m,d]=x.split("-").map(Number); return `${y}. ${m}. ${d}`; };
   const yFrac = (dt,y) => (dt - new Date(y,0,1)) / (new Date(y+1,0,1) - new Date(y,0,1));
@@ -1732,9 +1745,13 @@
       for(let i=0;i<nE;i++){
         lanesHTML+=`<div class="tl-lane ev">${evs.filter(g=>g.lane===i).map(g=>`<button class="tl-ev${g.ra?' ra':''}" data-ev="${g.idx}" data-y="${y}" style="${g.ra?`right:${(1-g.x1)*100}%`:`left:${g.x0*100}%`}"><span class="mks">${g.ds.map(()=>`<i class="mk ${g.ev.c==='tv'?'dt':'dm'}"></i>`).join("")}</span>${esc(g.ev.t)}</button>`).join("")}</div>`;
       }
-      if(!nL && !nE) lanesHTML=`<div class="tl-empty">${TLNOTE[y]?"":"기록된 무대가 없어요"}</div>`;
+      const dots=tld().map((d,ix)=>({...d,ix})).filter(d=>tlOn[d.c]&&+d.s.slice(0,4)===y).map(d=>({...d,x:yFrac(pd(d.s),y)}));
+      if(dots.length){ const cl=[]; dots.forEach(d=>{ const g=cl[cl.length-1]; if(g&&d.x-g.x1<0.014) { g.items.push(d); g.x1=d.x; } else cl.push({x0:d.x,x1:d.x,items:[d]}); });
+        lanesHTML+=`<div class="tl-lane st">${cl.map(g=>{ const x=(g.x0+g.x1)/2, n=g.items.length, cs=[...new Set(g.items.map(i=>i.c))];
+          return `<button class="tl-dot${n>1?" many":""}" data-dots="${g.items.map(i=>i.ix).join(",")}" style="left:${x*100}%;--c:${cs.length>1?"#d9cfc2":TLC[cs[0]][1]}" aria-label="${esc(g.items.map(i=>i.t).join(", "))}">${n>1?n:""}</button>`; }).join("")}</div>`; }
+      if(!nL && !nE && !dots.length) lanesHTML=`<div class="tl-empty">${TLNOTE[y]?"":"기록된 무대가 없어요"}</div>`;
       const today = "";
-      html+=`<div class="tl-row" id="tl-${y}"><div class="tl-y"><b>${y}</b>${TLNOTE[y]?`<small>${TLNOTE[y]}</small>`:""}${n?`<div class="n">${n}개</div>`:""}</div><div class="tl-track">${today}${lanesHTML}</div></div>`;
+      html+=`<div class="tl-row" id="tl-${y}"><div class="tl-y"><b>${y}</b>${TLNOTE[y]?`<small>${TLNOTE[y]}</small>`:""}${n?`<div class="n">${n}개</div>`:""}${(()=>{ const a=tld().filter(d=>+d.s.slice(0,4)===y), e1=a.filter(d=>d.c==="etc").length, t1=a.filter(d=>d.c==="tvx").length; return e1||t1?`<div class="n2">${[e1?`<span>행사 ${e1}</span>`:"",t1?`<span>방송 ${t1}</span>`:""].join("")}</div>`:""; })()}</div><div class="tl-track">${today}${lanesHTML}</div></div>`;
     });
     box.innerHTML=html;
   }
@@ -1747,6 +1764,8 @@
     pop.style.left=x+"px"; pop.style.top=y+"px";
   }
   document.getElementById("tl").addEventListener("click",e=>{
+    const dt=e.target.closest(".tl-dot");
+    if(dt){ const L=dt.dataset.dots.split(",").map(i=>tld()[+i]); showPop(dt,`<div class="k">${L.length>1?L.length+"개 일정":TLC[L[0].c][0]}</div>${L.map(i=>`<div class="dl"><i style="background:${TLC[i.c][1]}"></i><b>${+i.s.slice(5,7)}. ${+i.s.slice(8)}</b> ${esc(i.t)}${i.pl?`<small>${esc(i.pl)}${i.tm.length?" · "+i.tm.join(", "):""}</small>`:""}</div>`).join("")}`); return; }
     const b=e.target.closest(".tl-it"), v=e.target.closest(".tl-ev");
     if(b){
       const it=TL[+b.dataset.tl], w=it.w && works.find(x=>x.y+"|"+x.t===it.w);
@@ -1761,7 +1780,7 @@
     if(e.target.closest(".cl")) pop.hidden=true;
     const g=e.target.closest(".go"); if(g){ pop.hidden=true; openWorkObj(works[+g.dataset.goW]); }
   });
-  document.addEventListener("click",e=>{ if(!pop.hidden && !e.target.closest("#tlPop,.tl-it,.tl-ev")) pop.hidden=true; });
+  document.addEventListener("click",e=>{ if(!pop.hidden && !e.target.closest("#tlPop,.tl-it,.tl-ev,.tl-dot")) pop.hidden=true; });
   document.getElementById("tlScroll").addEventListener("scroll",()=>{pop.hidden=true;});
   window.addEventListener("scroll",()=>{pop.hidden=true;},{passive:true});
   document.getElementById("tlLegend").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b)return; tlOn[b.dataset.c]=tlOn[b.dataset.c]?0:1; renderTL();});
@@ -2567,6 +2586,7 @@
 
   /* 홈: 오늘의 켱 · N년 전 오늘 · 업데이트 소식 */
   const UPD=[ /* 사이트에 새로 넣은 것: {d:"2026-11-29",k:"일정|영상|기사|사진|기능",t:"내용"} — 최신이 위 */
+    {d:"2026-11-29",k:"기능",t:"연도별 타임라인에 콘서트·행사·방송 일정 표시"},
   ];
   const UK={"일정":"#e4c58c","영상":"#e7837d","기사":"#9dbbee","사진":"#d88aa8","기능":"#7fc4b8"};
   const wImgOf=w=>{ const x=w&&works.find(v=>v.y+"|"+v.t===w); return x&&x.img?x:null; };
