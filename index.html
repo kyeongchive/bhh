@@ -2578,7 +2578,7 @@
     const list=allSched(y,y+1);
     const ongoing=list.filter(e=>e.e && e.s<=key && e.e>=key && e.k==="공연");
     const next=list.filter(e=>e.s>=key && !(e.e)).concat(list.filter(e=>e.e && e.s>key))
-      .sort((a,b)=>a.s.localeCompare(b.s));
+      .sort((a,b)=>a.s.localeCompare(b.s)||(a.tm||"99").localeCompare(b.tm||"99"));
     const shown=renderToday(list,key); renderAgo(key); renderUpd();
     const pick=[...ongoing.slice(0,1), ...next.filter(e=>e.s>key&&e!==shown)].slice(0,3);
     const box=document.getElementById("upList");
