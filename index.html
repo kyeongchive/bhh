@@ -3003,7 +3003,8 @@
     const fm=off.filter(e=>/팬미팅|팬서트|인사/.test(e.t)).length;
     const offT={"팬미팅":fm,"콘서트·행사":off.length-fm};
     let tix=0; const mItems=[]; rank.forEach(r=>{ let s=0,c=0; perf.filter(e=>e.w===r.w.y+"|"+r.w.t).forEach(e=>{ const p=+(seen[evKey(e)].p||0); if(p){s+=p;c++;} }); if(s){ mItems.push([`〈${RC_SHORT[r.w.t]||r.w.t}〉${rank.filter(q=>q.w.t===r.w.t).length>1?` ’${String(r.w.y).slice(2)}`:""} x ${c}`,s,c,1]); tix+=s; } });
-    let offSum=0,offC=0; off.forEach(e=>{ const p=+(seen[evKey(e)].p||0); if(p){offSum+=p;offC++;} }); if(offSum) mItems.push([`콘서트·행사 x ${offC}`,offSum,offC,0]);
+    const offG={}; off.forEach(e=>{ const p=+(seen[evKey(e)].p||0); if(!p) return; const k=e.t; (offG[k]=offG[k]||{t:e.t,s:e.s,sum:0,c:0}); offG[k].sum+=p; offG[k].c++; });
+    Object.values(offG).sort((a,b)=>a.s.localeCompare(b.s)).forEach(g=>{ let t=g.t.replace(/</g,"〈").replace(/>/g,"〉").replace(/^뮤지컬 (갈라)?콘서트\s+(?=〈)/,""); if(t.length>22) t=t.slice(0,21)+"…"; mItems.push([`${t}${g.c>1?` x ${g.c}`:""}`,g.sum,g.c,0]); });
     const paidN=all.filter(e=>+(seen[evKey(e)].p||0)>0).length;
     const total=mItems.reduce((a,b)=>a+b[1],0);
     const top=rank[0];
