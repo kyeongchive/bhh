@@ -216,6 +216,39 @@
   .up-it .tt{font-family:var(--serif);font-size:19px;line-height:1.35}
   .up-it .pl{font-size:13px;color:var(--mute);margin-top:auto;padding-top:8px}
   .up-it .kd{align-self:flex-start;font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--c);color:var(--c);margin-bottom:6px}
+  .up-head h2 small{font-family:var(--sans);font-size:14px;font-weight:400;color:var(--mute);margin-left:8px}
+  .up-sub{font-size:13px;color:var(--mute);margin:22px 0 10px;letter-spacing:.04em}
+  .tdy{position:relative;display:block;width:100%;border-radius:18px;overflow:hidden;border:1px solid #3a322b;min-height:260px;margin-bottom:12px;background:var(--bg2);text-align:left;color:inherit}
+  .tdy img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55)}
+  .tdy .g{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,9,8,.92) 0%,rgba(10,9,8,.55) 55%,rgba(10,9,8,.15))}
+  .tdy .c{position:relative;padding:24px 26px;display:flex;flex-direction:column;min-height:260px}
+  .tdy .pill{align-self:flex-start;background:var(--gold);color:#17130f;font-weight:600;font-size:13px;padding:5px 13px;border-radius:999px}
+  .tdy .t{font-family:var(--serif);font-size:30px;font-weight:700;margin:auto 0 6px;padding-top:30px}
+  .tdy .m{font-size:14px;color:#d9cfc2}
+  .tdy .co{font-size:13px;color:var(--mute);margin-top:6px}
+  .tdy .bt{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .tdy .bt button{background:rgba(10,9,8,.4);border:1px solid rgba(201,164,106,.65);color:var(--gold);border-radius:999px;font:inherit;font-size:13px;padding:7px 14px;cursor:pointer}
+  .tdy .bt button.on{background:var(--gold);color:#17130f;font-weight:600}
+  .tdy.an{min-height:0}.tdy.an .c{min-height:0}.tdy.an .t{margin-top:12px;padding-top:0}
+  .nxt{display:flex;align-items:center;gap:18px;width:100%;border:1px solid var(--line);border-radius:16px;padding:16px 20px;background:var(--bg2);color:inherit;font:inherit;text-align:left;cursor:pointer;margin-bottom:4px}
+  .nxt b{font-family:var(--latin);font-weight:500;font-size:44px;color:var(--gold);line-height:1;min-width:80px}
+  .nxt .nx-t{font-size:15px}.nxt .nx-t small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+  .ago{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
+  .ago-c{flex:0 0 280px;scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg2);color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+  .ago-c .im{height:150px;position:relative;background:#1c1815}
+  .ago-c .im img{width:100%;height:100%;object-fit:cover;filter:brightness(.8)}
+  .ago-c .im .nim{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--latin);font-style:italic;font-size:22px;color:var(--c)}
+  .ago-c .y{position:absolute;left:10px;top:10px;background:rgba(10,9,8,.78);border:1px solid var(--gold);color:var(--gold);font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px}
+  .ago-c .b{padding:12px 14px 14px;font-size:14px;line-height:1.45}
+  .ago-c .b small{display:block;color:var(--mute);font-size:12.5px;margin-top:3px}
+  .ago-c .kd{display:inline-block;font-size:10.5px;border:1px solid var(--c);color:var(--c);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+  .upd{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .upd li{display:grid;grid-template-columns:64px 52px 1fr;gap:10px;align-items:baseline;padding:13px 2px;border-bottom:1px solid var(--line);font-size:14px}
+  .upd li.more{display:none}.upd.all li.more{display:grid}
+  .upd .d{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+  .upd .k{font-size:11px;border:1px solid var(--c);color:var(--c);border-radius:999px;text-align:center;padding:1px 0}
+  .upd .n{display:inline-block;font-size:10px;color:#17130f;background:var(--gold);border-radius:4px;padding:0 5px;margin-left:6px;font-weight:700;vertical-align:2px}
+  @media(max-width:640px){.tdy .t{font-size:24px}.tdy .c{padding:18px}.nxt b{font-size:34px;min-width:60px}.ago-c{flex-basis:240px}.upd li{grid-template-columns:52px 46px 1fr;font-size:13.5px}}
   .up-empty{background:var(--bg2);padding:22px;color:var(--mute);font-size:14px;grid-column:1/-1}
   .tiles{margin-top:40px}
 
@@ -711,8 +744,18 @@
     </header>
     <div class="wrap">
       <section class="up">
-        <div class="up-head"><h2>다가오는 일정</h2><button class="up-more" data-go="cal">일정 전체 보기 →</button></div>
+        <div class="up-head"><h2>오늘의 켱 <small id="todayLbl"></small></h2><button class="up-more" data-go="cal">일정 전체 보기 →</button></div>
+        <div id="todayBox"></div>
+        <div class="up-sub">다가오는 일정</div>
         <div class="up-list" id="upList"></div>
+      </section>
+      <section class="up" id="agoSec" hidden>
+        <div class="up-head"><h2>N년 전 오늘 <small id="agoLbl"></small></h2></div>
+        <div class="ago" id="agoList"></div>
+      </section>
+      <section class="up">
+        <div class="up-head"><h2>업데이트 소식</h2><button class="up-more" id="updMore">전체 보기 ↓</button></div>
+        <ul class="upd" id="updList"></ul>
       </section>
       <div class="tiles">
         <button class="tile" data-go="works"><span class="n">01</span><span class="h">필모그래피</span><span class="d">무대 · 콘서트 · 방송 <span class="arrow">→</span></span></button>
@@ -2503,7 +2546,8 @@
     const ongoing=list.filter(e=>e.e && e.s<=key && e.e>=key && e.k==="공연");
     const next=list.filter(e=>e.s>=key && !(e.e)).concat(list.filter(e=>e.e && e.s>key))
       .sort((a,b)=>a.s.localeCompare(b.s));
-    const pick=[...ongoing.slice(0,1), ...next].slice(0,3);
+    const shown=renderToday(list,key); renderAgo(key); renderUpd();
+    const pick=[...ongoing.slice(0,1), ...next.filter(e=>e.s>key&&e!==shown)].slice(0,3);
     const box=document.getElementById("upList");
     box.innerHTML = pick.length ? pick.map(e=>{
       const isNow = e.e && e.s<=key;
@@ -2519,6 +2563,56 @@
     calY = (d<today?today:d).getFullYear(); calM=(d<today?today:d).getMonth(); calSel=null;
     location.hash="cal";
   });
+
+
+  /* 홈: 오늘의 켱 · N년 전 오늘 · 업데이트 소식 */
+  const UPD=[ /* 사이트에 새로 넣은 것: {d:날짜, k:"일정|영상|기사|사진|기능", t:"내용"} — 최신이 위 */
+    {d:"2026-11-29",k:"기능",t:"홈 화면에 오늘의 켱 · N년 전 오늘 · 업데이트 소식 추가"},
+    {d:"2026-11-27",k:"일정",t:"2015–2020 콘서트·방송 28개 추가"},
+    {d:"2026-11-27",k:"일정",t:"〈두 도시 이야기〉 11. 28 헌혈 단관 회차 추가"},
+    {d:"2026-11-27",k:"영상",t:"조간극장3 EP.05 〈렌트〉 대기실 편"},
+    {d:"2026-11-27",k:"일정",t:"지저스 크라이스트 수퍼스타 행사 3개 추가 · 행사 공연장 정리"},
+    {d:"2026-11-27",k:"기능",t:"일정 탭 연도·월 바로 선택"},
+    {d:"2026-11-27",k:"영상",t:"〈두 도시 이야기〉 공연 SPOT"},
+    {d:"2026-11-26",k:"기능",t:"관극 정산 · 봤어요 도장 · 내 관극 기록"},
+    {d:"2026-11-24",k:"기사",t:"뮤지컬 〈쉐도우〉 2027 재연 캐스팅 공개"}
+  ];
+  const UK={"일정":"#e4c58c","영상":"#e7837d","기사":"#9dbbee","사진":"#d88aa8","기능":"#7fc4b8"};
+  const wImgOf=w=>{ const x=w&&works.find(v=>v.y+"|"+v.t===w); return x&&x.img?x:null; };
+  function renderToday(list,key){
+    document.getElementById("todayLbl").textContent=fmtD(key);
+    const tod=list.filter(e=>!e.e&&e.s===key&&e.k!=="티켓팅").sort((a,b)=>(a.tm||"").localeCompare(b.tm||""));
+    const nx=list.filter(e=>!e.e&&e.s>key&&(e.k==="공연"||e.k==="행사")).sort((a,b)=>(a.s+(a.tm||"")).localeCompare(b.s+(b.tm||"")))[0];
+    let h=tod.map(e=>{ const w=wImgOf(e.w), mk=markable(e), sn=seen[evKey(e)];
+      return `<div class="tdy${w?"":" an"}" style="--c:${SK[e.k]}">${w?`<img src="${w.img}" alt="" style="object-position:${w.pos||"50% 25%"}"><div class="g"></div>`:""}<div class="c">
+        <span class="pill">오늘 ${e.k==="기념일"?"":e.k}${e.tm?" · "+e.tm:""}</span><div class="t">${esc(e.t)}</div>
+        <div class="m">${[e.note,e.pl].filter(Boolean).map(esc).join(" · ")}</div>${e.co?`<div class="co">with ${e.co.map(esc).join(" · ")}</div>`:""}
+        <div class="bt">${mk?`<button data-tseen="${esc(evKey(e))}" class="${sn?"on":""}">${sn?(isPlan(e)?"✓ 예정 도장":"✓ 켱 도장"):(isPlan(e)?"볼 예정 도장 찍기":"봤어요 도장 찍기")}</button>`:""}<button data-tcal="${key}">일정 보기 →</button></div></div></div>`; }).join("");
+    if(nx&&!tod.length){ const dd=Math.round((pd(nx.s)-pd(key))/86400000);
+      h+=`<button class="nxt" data-tcal="${nx.s}"><b>D-${dd}</b><span class="nx-t">다음 ${nx.k} · ${fmtD(nx.s)}${nx.tm?" "+nx.tm:""} ${esc(nx.t)}${nx.co?`<small>with ${nx.co.map(esc).join(" · ")}</small>`:nx.pl?`<small>${esc(nx.pl)}</small>`:""}</span></button>`; }
+    document.getElementById("todayBox").innerHTML=h;
+    return tod.length?null:nx;
+  }
+  document.getElementById("todayBox").addEventListener("click",e=>{
+    const s1=e.target.closest("[data-tseen]"); if(s1){ const k=s1.dataset.tseen; if(seen[k]) delete seen[k]; else seen[k]={}; saveSeen(); renderUpcoming(); return; }
+    const c=e.target.closest("[data-tcal]"); if(c){ const d=pd(c.dataset.tcal); calY=d.getFullYear(); calM=d.getMonth(); calSel=c.dataset.tcal; location.hash="cal"; } });
+  function renderAgo(key){
+    const md=key.slice(5), Y=+key.slice(0,4);
+    const ev=SCHED.filter(e=>!e.e&&e.s.slice(5)===md&&+e.s.slice(0,4)<Y&&e.k!=="티켓팅").map(e=>({y:+e.s.slice(0,4),t:e.t,k:e.k,sub:[e.tm,e.note,e.pl].filter(Boolean).join(" · "),w:e.w,s:e.s}));
+    const md2=[]; Object.entries(details).forEach(([w,v])=>(v.links||[]).forEach(l=>{ if(l.sd&&l.sd.slice(5,10)===md&&+l.sd.slice(0,4)<Y) md2.push({y:+l.sd.slice(0,4),t:l.t,k:l.k,sub:l.ch||"",w,u:l.u}); }));
+    const all=ev.concat(md2).sort((a,b)=>b.y-a.y);
+    const sec=document.getElementById("agoSec"); sec.hidden=!all.length; if(!all.length) return;
+    document.getElementById("agoLbl").textContent=`${+md.slice(0,2)}월 ${+md.slice(3)}일의 켱`;
+    document.getElementById("agoList").innerHTML=all.map(a=>{ const w=wImgOf(a.w), c=SK[a.k]||UK[a.k]||"#c9a46a";
+      return `<button class="ago-c" style="--c:${c}" ${a.u?`data-agou="${esc(a.u)}"`:`data-tcal="${a.s}"`}><div class="im">${w?`<img src="${w.img}" alt="" style="object-position:${w.pos||"50% 20%"}">`:`<span class="nim">${a.k}</span>`}<span class="y">${Y-a.y}년 전 · ${a.y}</span></div><div class="b"><span class="kd">${a.k}</span>${esc(a.t)}${a.sub?`<small>${esc(a.sub)}</small>`:""}</div></button>`; }).join("");
+  }
+  document.getElementById("agoList").addEventListener("click",e=>{ const b=e.target.closest(".ago-c"); if(!b) return;
+    if(b.dataset.agou){ window.open(b.dataset.agou,"_blank","noopener"); return; } const d=pd(b.dataset.tcal); calY=d.getFullYear(); calM=d.getMonth(); calSel=b.dataset.tcal; location.hash="cal"; });
+  function renderUpd(){ const now=t0();
+    document.getElementById("updList").innerHTML=UPD.map((u,i)=>{ const nw=(now-pd(u.d))/86400000<=3;
+      return `<li class="${i>=5?"more":""}"><span class="d">${+u.d.slice(5,7)}. ${+u.d.slice(8)}</span><span class="k" style="--c:${UK[u.k]||"#a3978a"}">${u.k}</span><span>${esc(u.t)}${nw?`<span class="n">NEW</span>`:""}</span></li>`; }).join("");
+    document.getElementById("updMore").hidden=UPD.length<=5; }
+  document.getElementById("updMore").addEventListener("click",e=>{ const l=document.getElementById("updList"); l.classList.toggle("all"); e.target.textContent=l.classList.contains("all")?"접기 ↑":"전체 보기 ↓"; });
 
   /* 일정 탭: 월간 캘린더 */
   let calY=t0().getFullYear(), calM=t0().getMonth(), calSel=null;
@@ -2764,6 +2858,7 @@
     if(typeof closeWork==="function") closeWork();
     if(id==="works") setTimeout(renderTL,0);
     if(id==="cal") renderCal();
+    if(id==="home") renderUpcoming();
     if(id==="wrap") renderWrap();
     window.scrollTo(0,0);
   }
