@@ -161,6 +161,12 @@
   .t-item{position:relative;padding:0 0 38px}
   .t-item::before{content:"";position:absolute;left:-33px;top:9px;width:11px;height:11px;border-radius:50%;border:1px solid var(--gold);background:var(--bg)}
   .t-item.live::before{background:var(--gold)}
+  .t-item.ev{padding-bottom:22px;cursor:pointer}
+  .t-item.ev::before{width:7px;height:7px;left:-31px;top:8px;border-color:var(--c);background:var(--c)}
+  .t-item.ev .t-date{font-size:12px}
+  .t-ev{font-size:15px;line-height:1.45;margin-top:2px}
+  .t-ev .k{display:inline-block;font-size:10.5px;border:1px solid var(--c);color:var(--c);border-radius:999px;padding:0 7px;margin-right:7px;vertical-align:2px}
+  .t-item.ev .t-meta{font-size:12.5px}
   .t-date{font-size:13px;color:var(--gold);letter-spacing:.05em}
   .t-date .lc{font-size:11.5px;color:var(--mute);letter-spacing:0}
   .t-date .pe{display:block;font-size:11.5px;color:var(--mute);letter-spacing:0;margin-top:1px}
@@ -370,15 +376,6 @@
   .tl-y b{display:block;font-family:var(--latin);font-size:24px;font-weight:500;line-height:1;color:var(--ink)}
   .tl-y small{display:block;font-size:11px;color:var(--gold);margin-top:6px;line-height:1.35}
   .tl-y .n{font-size:11px;color:var(--mute);margin-top:4px}
-  .tll-ev{margin:-6px 0 28px 0;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg2)}
-  .tll-ev summary{cursor:pointer;font-size:13.5px;color:#7fc4b8;padding:12px 0;list-style:none}
-  .tll-ev summary::before{content:"▸ ";color:var(--mute)}
-  .tll-ev[open] summary::before{content:"▾ "}
-  .tll-ev ul{list-style:none;margin:0;padding:0 0 8px}
-  .tll-ev li{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
-  .tll-ev li .d{color:var(--mute);font-variant-numeric:tabular-nums;font-size:12.5px}
-  .tll-ev li small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
-  .tll-ev li .k{font-size:10.5px;border:1px solid var(--c);color:var(--c);border-radius:999px;padding:0 7px}
   .tl-y .n2{font-size:10.5px;color:#6f8f89;margin-top:2px}
   .tl-y .n2 span{display:block;white-space:nowrap}
   .tl-lane.st{height:22px;margin-top:2px;border-top:1px dashed rgba(255,255,255,.05)}
@@ -1817,7 +1814,10 @@
       const ids=years[y].sort((a,b)=>TL[b].s.localeCompare(TL[a].s));
       const ev=tld().filter(d=>tlOn[d.c]&&+d.s.slice(0,4)===y).sort((a,b)=>b.s.localeCompare(a.s));
       h+=`<div class="tll-year">${y}<small>${[ids.length?`작품 ${ids.length}`:"",ev.filter(d=>d.c==="etc").length?`행사 ${ev.filter(d=>d.c==="etc").length}`:"",ev.filter(d=>d.c==="tvx").length?`방송 ${ev.filter(d=>d.c==="tvx").length}`:""].filter(Boolean).join(" · ")}</small></div><div class="timeline">`;
-      ids.forEach(i=>{
+      const rows=ids.map(i=>({s:TL[i].s,i})).concat(ev.map(d=>({s:d.s,d}))).sort((x,y)=>y.s.localeCompare(x.s)||(x.d?1:-1));
+      rows.forEach(r=>{
+        if(r.d){ const d=r.d; h+=`<div class="t-item ev" style="--c:${TLC[d.c][1]}" data-tld="${d.s}"><div class="t-date">${fmtD2(d.s)}${d.tm.length?` · ${d.tm.join(", ")}`:""}</div><div class="t-ev"><span class="k">${d.c==="etc"?"행사":"방송"}</span>${esc(d.t)}</div>${d.pl?`<div class="t-meta">${esc(d.pl)}</div>`:""}</div>`; return; }
+        const i=r.i;
         const it=TL[i], live=pd(it.s)<=today && today<=pd(it.e);
         const w=it.w && works.find(x=>x.y+"|"+x.t===it.w);
         const det=w?detOf(w).d:"", place=it.pl || (det&&det.includes(" · ")?det.split(" · ")[1].replace(/\s*\(.*$/,"").replace(/\s*\/.*$/,""):"");
@@ -1825,11 +1825,11 @@
         h+=`<div class="t-item${live?' live':''}" data-tli="${i}"><div class="t-date">${fmtD2(it.s)} – ${fmtD2(it.e)}${it.pe?`<small class="lc"> (백형훈 막공)</small><small class="pe">공연 기간 ${fmtD2(it.s)} – ${fmtD2(it.pe)}</small>`:""}</div><div class="t-title">${showTitle(it.t)}</div><div class="t-meta">${esc(meta)}</div></div>`;
       });
       h+="</div>";
-      if(ev.length) h+=`<details class="tll-ev"${ids.length?"":" open"}><summary>콘서트·행사·방송 ${ev.length}개</summary><ul>${ev.map(d=>`<li style="--c:${TLC[d.c][1]}"><span class="d">${+d.s.slice(5,7)}. ${+d.s.slice(8)}</span><span class="t">${esc(d.t)}${d.pl?`<small>${esc(d.pl)}${d.tm.length?" · "+d.tm.join(", "):""}</small>`:""}</span><span class="k">${d.c==="etc"?"행사":"방송"}</span></li>`).join("")}</ul></details>`;
     });
     box.innerHTML=h;
   }
   document.getElementById("tlList").addEventListener("click",e=>{
+    const ev=e.target.closest(".t-item.ev"); if(ev){ const d=pd(ev.dataset.tld); calY=d.getFullYear(); calM=d.getMonth(); calSel=ev.dataset.tld; location.hash="cal"; return; }
     const it=e.target.closest(".t-item"); if(!it) return;
     const x=TL[+it.dataset.tli], w=x.w && works.find(k=>k.y+"|"+k.t===x.w);
     if(w) openWorkObj(w);
