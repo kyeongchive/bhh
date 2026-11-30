@@ -3321,14 +3321,14 @@
   const bkDay=d=>Math.round((Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))-Date.UTC(2000,0,1))/864e5);
   const bkH=t=>{ let h=7; for(const c of t) h=(h*31+c.codePointAt(0))%1296; return h; };
   const bkTok=e=>B36(bkDay(e.s),3)+(e.tm?B36((+e.tm.slice(0,2)*60+ +e.tm.slice(3,5))/5|0,2):"zz")+B36(bkH(e.t),2);
-  const b64u={ enc:u8=>{ let b=""; u8.forEach(x=>b+=String.fromCharCode(x)); return btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); },
+  const b64u={ enc:u8=>{ let b=""; u8.forEach(x=>b+=String.fromCharCode(x)); return btoa(b).replace(/=+$/,""); }, /* _ ~ 같은 기호는 팀즈·메신저가 서식으로 바꿔 먹을 수 있어서 쓰지 않음 */
     dec:s=>{ s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); } };
   const zip=async(str,de)=>{ const cs=de?new DecompressionStream("deflate-raw"):new CompressionStream("deflate-raw"); const w=cs.writable.getWriter(); w.write(de?str:new TextEncoder().encode(str)); w.close(); const buf=await new Response(cs.readable).arrayBuffer(); return de?new TextDecoder().decode(buf):new Uint8Array(buf); };
   async function bkMake(){
     const byK={}; SCHED.forEach(e=>{ if(markable(e)) byK[evKey(e)]=e; });
     const toks=[], extra={};
     Object.entries(seen).forEach(([k,v])=>{ const e=byK[k], p=+(v&&v.p||0); if(!e){ extra[k]=v; return; } toks.push(bkTok(e)+(p?"."+(p%100?p.toString(36)+"x":(p/100).toString(36)):"")); });
-    let body=encodeURIComponent(WR.get("nick",""))+"~"+toks.join(",")+(Object.keys(extra).length?"~"+encodeURIComponent(JSON.stringify(extra)):"");
+    let body=encodeURIComponent(WR.get("nick",""))+";"+toks.join(",")+(Object.keys(extra).length?";"+encodeURIComponent(JSON.stringify(extra)):"");
     try{ if(window.CompressionStream){ const z=b64u.enc(await zip(body)); if(z.length<body.length) return "KC3:"+z; } }catch(e){}
     return "KC2:"+body;
   }
@@ -3336,7 +3336,7 @@
     code=code.replace(/\s+/g,"");
     if(/^KC1:/.test(code)||!/^KC[23]:/.test(code)){ const o=JSON.parse(decodeURIComponent(escape(atob(code.replace(/^KC1:/,""))))); return {seen:o.seen||{},nick:o.nick||""}; }
     let body=code.slice(4); if(code.startsWith("KC3:")) body=await zip(b64u.dec(body),true);
-    const [nk,tk,ex]=body.split("~"); const byT={}; SCHED.forEach(e=>{ if(markable(e)) byT[bkTok(e)]=evKey(e); });
+    const [nk,tk,ex]=body.split(";"); const byT={}; SCHED.forEach(e=>{ if(markable(e)) byT[bkTok(e)]=evKey(e); });
     const out={}; let miss=0;
     (tk?tk.split(","):[]).forEach(t=>{ const [id,pp]=t.split("."); const k=byT[id]; if(!k){ miss++; return; } out[k]=pp?{p:pp.endsWith("x")?parseInt(pp,36):parseInt(pp,36)*100}:{}; });
     if(ex) Object.assign(out,JSON.parse(decodeURIComponent(ex)));
