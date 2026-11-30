@@ -1147,7 +1147,7 @@
       {k:"영상",t:"2027 뮤지컬 쉐도우 (SHADOW The Musical) | CASTING SPOT",ch:"블루스테이지",sd:"2026-11-24",u:"https://youtu.be/vxtqA1eHiOs"},
       {k:"기사",t:"진호·한지상·임규형·백형훈, 뮤지컬 '쉐도우' 캐스팅…초연 배우 전원 귀환",ch:"싱글리스트",sd:"2026-11-24",u:"https://www.slist.kr/news/articleView.html?idxno=784263"},
       {k:"기사",t:"뮤지컬 '쉐도우', 2027년 재연 캐스팅 공개…임규형·백형훈 합류",ch:"국제뉴스",sd:"2026-11-24",u:"https://www.gukjenews.com/news/articleView.html?idxno=3761126"}]},
-    "2026|두 도시 이야기": {d:"2026. 11. 11 – 2027. 2. 8 · 광림아트센터 BBCH홀", gallery:["photos/2026-two-cities-2.jpg"], links:[
+    "2026|두 도시 이야기": {d:"2026. 11. 11 – 2027. 2. 8 · 광림아트센터 BBCH홀", gallery:["photos/2026-two-cities-2.jpg","photos/2026-two-cities-3.jpg"], links:[
       {k:"팬캠",t:"261125 두도시이야기 커튼콜 백형훈 (F)",ch:"빠기",sd:"2026-11-25",u:"https://youtube.com/shorts/AHp0hkdYyjo"},
       {k:"기사",t:"[노규민의 현장感] 신성록·김수연·김소향→앙상블, 전원 타이틀롤…전율과 여운의 〈두 도시 이야기〉",ch:"뉴스컬처",sd:"2026-11-20",u:"https://www.nc.press/news/articleView.html?idxno=631512"},
       {k:"기사",t:"12년 만의 〈두 도시 이야기〉, 무엇이 달라졌나?",ch:"네이트 뉴스",sd:"2026-11-18",u:"https://m.news.nate.com/view/20261118n07480"},
@@ -1616,7 +1616,7 @@
     document.getElementById("mRole").textContent = roleTxt(w.r);
     const wh=document.getElementById("mWhen"); wh.textContent=d.d||""; wh.style.display=d.d?"":"none";
     const gal=[w.img,...(d.gallery||[])].filter(Boolean);
-    const phHTML=()=>gal.length?`<div class="pgrid mph">${gal.map((g,j)=>`<button data-mph="${j}"><div class="im"><img src="${esc(g)}" style="object-position:${(typeof GPOS!=="undefined"&&GPOS[g])||(j?"50% 30%":(w.pos||"50% 20%"))}" alt="〈${esc(w.t)}〉 사진 ${j+1}" loading="lazy">${(typeof PCR!=="undefined"&&PCR[g])?`<span class="pcr">© ${esc(PCR[g].s)}</span>`:""}</div></button>`).join("")}</div>`:"";
+    const phHTML=()=>gal.length?`<div class="pgrid mph">${gal.map((g,j)=>`<button data-mph="${j}"><div class="im"><img src="${esc(g)}" style="object-position:${(typeof GPOS!=="undefined"&&GPOS[g])||(j?"50% 30%":(w.pos||"50% 20%"))}" alt="〈${esc(w.t)}〉 사진 ${j+1}" loading="lazy">${(typeof PCR!=="undefined"&&PCR[g])?`<span class="pcr">${esc(PCR[g].s)}</span>`:""}</div></button>`).join("")}</div>`:"";
     const L=byNew(d.links||[]);
     const liOf=l=>`<li><a href="${esc(l.u)}" target="_blank" rel="noopener">${thumbHTML(l,w)}<span class="tg ${tgCls(l.k)}">${esc(l.k)}</span><span class="lt">${esc(l.t)}${(l.sd||l.ch)?`<small class="ld">${[l.sd?sdFmt(l):"",l.ch?esc(l.ch):""].filter(Boolean).join(" · ")}</small>`:""}</span><span class="ar">↗</span></a></li>`;
     const ORD=["영상","인스타 라이브","깨알켱","인터뷰","기사","사진"];
@@ -1674,9 +1674,10 @@
     return out;
   }
   /* 가로 사진 썸네일에서 배우님 쪽이 보이도록 위치 지정 (사진 경로: "가로% 세로%") */
-  /* 사진 출처 (팬이 아닌 제작사·공식 쪽 사진): s = 썸네일에 작게, l = 크게 볼 때 */
-  const PCR={"photos/2026-two-cities-2.jpg":{s:"@brianyimyh",l:"사진 임양혁 (쇼노트) · instagram @brianyimyh"}};
-  const GPOS={"photos/2026-two-cities-2.jpg":"65% 30%","photos/2026-gone-tomorrow-4.jpg":"24% 50%","photos/2026-gone-tomorrow-5.jpg":"68% 40%","photos/2026-gone-tomorrow-6.jpg":"26% 50%","photos/2026-gone-tomorrow-7.jpg":"57% 30%","photos/2026-gone-tomorrow-8.jpg":"50% 20%","photos/2026-gone-tomorrow-9.jpg":"44% 40%","photos/2026-gone-tomorrow-10.jpg":"22% 25%"};
+  /* 사진 출처 (팬이 아닌 제작사·공식 쪽 사진): 사진 경로 → 인스타 아이디. "📷 instagram @아이디"로 표시 */
+  const PCR_ID={"photos/2026-two-cities-2.jpg":"brianyimyh","photos/2026-two-cities-3.jpg":"brianyimyh"};
+  const PCR=Object.fromEntries(Object.entries(PCR_ID).map(([k,v])=>[k,{s:"📷 instagram @"+v,l:"📷 instagram @"+v}]));
+  const GPOS={"photos/2026-two-cities-2.jpg":"65% 30%","photos/2026-two-cities-3.jpg":"25% 40%","photos/2026-gone-tomorrow-4.jpg":"24% 50%","photos/2026-gone-tomorrow-5.jpg":"68% 40%","photos/2026-gone-tomorrow-6.jpg":"26% 50%","photos/2026-gone-tomorrow-7.jpg":"57% 30%","photos/2026-gone-tomorrow-8.jpg":"50% 20%","photos/2026-gone-tomorrow-9.jpg":"44% 40%","photos/2026-gone-tomorrow-10.jpg":"22% 25%"};
   let aAlbum=null, lbList=[], lbI=0;
   function albums(){ return works.map(w=>({w,ph:[w.img,...(detOf(w).gallery||[])].filter(Boolean)})).filter(a=>a.ph.length); }
   const sdFmt=l=>{ if(!l.sd) return ""; const [y,m,d]=l.sd.slice(0,10).split("-").map(n=>parseInt(n,10)); return l.ap?`${y}. ${m}.`:`${y}. ${m}. ${d}`; };
@@ -1701,7 +1702,7 @@
         box.innerHTML=`<div class="pgrid">${al.map(x=>`<button class="alb" data-alb="${works.indexOf(x.w)}"><div class="im"><img src="${x.ph[0]}" style="object-position:${x.w.pos||"50% 20%"}" alt="〈${esc(x.w.t)}〉 앨범" loading="lazy"><span class="cnt">${x.ph.length}장</span></div><div class="cp"><b>〈${esc(x.w.t)}〉</b>${x.w.y}${x.w.r?" · "+esc(roleTxt(x.w.r)):""}</div></button>`).join("")}</div>`;
       } else {
         lbList=a.ph.map(g=>({g,c:`〈${a.w.t}〉`}));
-        box.innerHTML=`<div class="alb-head"><button data-back>← 전체 앨범</button><h3>〈${esc(a.w.t)}〉</h3><span>${a.w.y}${a.w.r?" · "+esc(roleTxt(a.w.r)):""} · ${a.ph.length}장 · <a href="#" data-w="${aAlbum}" style="color:var(--gold)">작품 정보</a></span></div><div class="pgrid">${a.ph.map((g,i)=>`<button data-ph="${i}"><div class="im"><img src="${g}" style="object-position:${GPOS[g]||(i?"50% 30%":(a.w.pos||"50% 20%"))}" alt="〈${esc(a.w.t)}〉 사진 ${i+1}" loading="lazy">${PCR[g]?`<span class="pcr">© ${esc(PCR[g].s)}</span>`:""}</div></button>`).join("")}</div>`;
+        box.innerHTML=`<div class="alb-head"><button data-back>← 전체 앨범</button><h3>〈${esc(a.w.t)}〉</h3><span>${a.w.y}${a.w.r?" · "+esc(roleTxt(a.w.r)):""} · ${a.ph.length}장 · <a href="#" data-w="${aAlbum}" style="color:var(--gold)">작품 정보</a></span></div><div class="pgrid">${a.ph.map((g,i)=>`<button data-ph="${i}"><div class="im"><img src="${g}" style="object-position:${GPOS[g]||(i?"50% 30%":(a.w.pos||"50% 20%"))}" alt="〈${esc(a.w.t)}〉 사진 ${i+1}" loading="lazy">${PCR[g]?`<span class="pcr">${esc(PCR[g].s)}</span>`:""}</div></button>`).join("")}</div>`;
       }
       return;
     }
@@ -2739,7 +2740,7 @@
   const UPD=[ /* 사이트에 새로 넣은 것: {d:"2026-11-29",k:"일정|영상|기사|사진|기능",t:"내용"} — 최신이 위 */
     {d:"2026-11-30",k:"기능",t:"방송 녹화(방청) 일정에도 봤어요 도장 찍기 추가"},
     {d:"2026-11-30",k:"일정",t:"2023. 6. 11 · 6. 18 복면가왕 판정단 출연 (5. 30 녹화) 추가"},
-    {d:"2026-11-30",k:"사진",t:"〈두 도시 이야기〉 앨범에 백스테이지 사진 추가"},
+    {d:"2026-11-30",k:"사진",t:"〈두 도시 이야기〉 앨범에 사진 2장 추가"},
     {d:"2026-11-29",k:"기능",t:"가이드 메뉴 추가 (사이트 사용법 · 관극 정산 · 백업 안내)"},
     {d:"2026-11-29",k:"일정",t:"11. 30 유튜브 라플위클리 HOT & NEW 〈두 도시 이야기〉 출연"},
     {d:"2026-11-29",k:"영상",t:"깨알켱 · 동상이몽2 차지연 편 (〈명성황후〉 장면)"},
