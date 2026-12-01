@@ -1711,7 +1711,8 @@
     } else { sub.innerHTML=""; sub.hidden=true; }
     const box=document.getElementById("aList");
     const inType=x=> aCur==="all" ? true : aCur==="vid" ? (aSub==="all" ? VID.includes(x.k) : x.k===aSub) : x.k===aCur;
-    const wkOk=x=> aWk==="all" ? true : aWk==="none" ? !x.ws.length : x.ws.some(w=>works.indexOf(w)===+aWk);
+    const noWk=aCur==="vid"&&aSub==="인스타 라이브"; document.querySelector("#aTools label").hidden=noWk;
+    const wkOk=x=> (noWk||aWk==="all") ? true : aWk==="none" ? !x.ws.length : x.ws.some(w=>works.indexOf(w)===+aWk);
     /* 작품 고르기: 지금 종류에 자료가 있는 작품만, 최근 작품부터 */
     { const pool=aCur==="사진"?null:items.filter(inType); const n=new Map(); let none=0;
       if(pool) pool.forEach(x=>{ if(!x.ws.length) none++; x.ws.forEach(w=>{const i=works.indexOf(w); n.set(i,(n.get(i)||0)+1);}); });
