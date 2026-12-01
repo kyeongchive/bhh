@@ -251,6 +251,9 @@
   .upd{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
   .upd li{display:grid;grid-template-columns:64px 52px 1fr;gap:10px;align-items:baseline;padding:13px 2px;border-bottom:1px solid var(--line);font-size:14px}
   .upd li.more{display:none}.upd.all li.more{display:grid}
+  .upd a.lk{color:inherit;text-decoration:none}
+  .upd a.lk:hover{color:var(--gold)}
+  .upd a.lk .ar{color:var(--gold);margin-left:5px;font-size:.9em}
   .upd .d{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
   .upd .k{font-size:11px;border:1px solid var(--c);color:var(--c);border-radius:999px;text-align:center;padding:1px 0}
   .upd .n{display:inline-block;font-size:10px;color:#17130f;background:var(--gold);border-radius:4px;padding:0 5px;margin-left:6px;font-weight:700;vertical-align:2px}
@@ -2740,14 +2743,15 @@
 
 
   /* 홈: 오늘의 켱 · N년 전 오늘 · 업데이트 소식 */
-  const UPD=[ /* 사이트에 새로 넣은 것: {d:"2026-11-29",k:"일정|영상|기사|사진|기능",t:"내용"} — 최신이 위 */
-    {d:"2026-12-01",k:"사진",t:"〈두 도시 이야기〉 앨범에 공연 사진 추가"},
-    {d:"2026-12-01",k:"영상",t:"11. 30 뮤이어 콘서트 포토타임 팬캠 추가"},
-    {d:"2026-11-30",k:"영상",t:"라플위클리 HOT & NEW 〈두 도시 이야기〉 편 영상 추가"},
-    {d:"2026-11-30",k:"사진",t:"〈두 도시 이야기〉 앨범에 사진 5장 추가"},
-    {d:"2026-11-29",k:"기능",t:"가이드 메뉴 추가 (사이트 사용법 · 관극 정산 · 백업 안내)"},
+  const UPD=[ /* 사이트에 새로 넣은 것: {d:"2026-11-29",k:"일정|영상|기사|사진|기능",t:"내용"} — 최신이 위
+     누르면 이동: u:"영상·기사 주소"(새 창) / ph:"photos/사진.jpg"(그 사진 크게) / alb:"연도|작품"(앨범) / go:"guide" 등 메뉴 */
+    {d:"2026-12-01",k:"사진",t:"〈두 도시 이야기〉 앨범에 공연 사진 추가",ph:"photos/2026-two-cities-7.jpg"},
+    {d:"2026-12-01",k:"영상",t:"11. 30 뮤이어 콘서트 포토타임 팬캠 추가",u:"https://youtube.com/shorts/wBVlxEMSwDs"},
+    {d:"2026-11-30",k:"영상",t:"라플위클리 HOT & NEW 〈두 도시 이야기〉 편 영상 추가",u:"https://youtu.be/Y70tqWCoGIg"},
+    {d:"2026-11-30",k:"사진",t:"〈두 도시 이야기〉 앨범에 사진 5장 추가",alb:"2026|두 도시 이야기"},
+    {d:"2026-11-29",k:"기능",t:"가이드 메뉴 추가 (사이트 사용법 · 관극 정산 · 백업 안내)",go:"guide"},
     {d:"2026-11-29",k:"일정",t:"11. 30 유튜브 라플위클리 HOT & NEW 〈두 도시 이야기〉 출연"},
-    {d:"2026-11-29",k:"영상",t:"깨알켱 · 동상이몽2 차지연 편 (〈명성황후〉 장면)"},
+    {d:"2026-11-29",k:"영상",t:"깨알켱 · 동상이몽2 차지연 편 (〈명성황후〉 장면)",u:"https://youtu.be/EMHwa4e-vkQ?t=861"},
     {d:"2026-11-29",k:"기능",t:"연도별 타임라인에 콘서트·행사·방송 일정 표시"},
   ];
   const UK={"일정":"#e4c58c","영상":"#e7837d","기사":"#9dbbee","사진":"#d88aa8","기능":"#7fc4b8"};
@@ -2783,8 +2787,16 @@
     if(b.dataset.agou){ window.open(b.dataset.agou,"_blank","noopener"); return; } const d=pd(b.dataset.tcal); calY=d.getFullYear(); calM=d.getMonth(); calSel=b.dataset.tcal; location.hash="cal"; });
   function renderUpd(){ const now=t0(); document.getElementById("updSec").hidden=!UPD.length;
     document.getElementById("updList").innerHTML=UPD.map((u,i)=>{ const nw=(now-pd(u.d))/86400000<=3;
-      return `<li class="${i>=5?"more":""}"><span class="d">${+u.d.slice(5,7)}. ${+u.d.slice(8)}</span><span class="k" style="--c:${UK[u.k]||"#a3978a"}">${u.k}</span><span>${esc(u.t)}${nw?`<span class="n">NEW</span>`:""}</span></li>`; }).join("");
+      return `<li class="${i>=5?"more":""}"><span class="d">${+u.d.slice(5,7)}. ${+u.d.slice(8)}</span><span class="k" style="--c:${UK[u.k]||"#a3978a"}">${u.k}</span>${(u.u||u.ph||u.alb||u.go)?(u.u?`<a class="lk" href="${esc(u.u)}" target="_blank" rel="noopener">`:`<a class="lk" href="#" data-upd="${i}">`)+`${esc(u.t)}<span class="ar">${u.u?"↗":"›"}</span>${nw?`<span class="n">NEW</span>`:""}</a>`:`<span>${esc(u.t)}${nw?`<span class="n">NEW</span>`:""}</span>`}</li>`; }).join("");
     document.getElementById("updMore").hidden=UPD.length<=5; }
+  document.getElementById("updList").addEventListener("click",e=>{ const a=e.target.closest("[data-upd]"); if(!a) return; e.preventDefault(); const u=UPD[+a.dataset.upd];
+    if(u.go){ location.hash=u.go; return; }
+    const key=u.alb||(works.find(w=>[w.img,...(detOf(w).gallery||[])].includes(u.ph))||{}).y+"|"+(works.find(w=>[w.img,...(detOf(w).gallery||[])].includes(u.ph))||{}).t;
+    const w=works.find(x=>x.y+"|"+x.t===key); if(!w) return;
+    aCur="사진"; aSub="all"; aAlbum=works.indexOf(w);
+    if(location.hash==="#media") show("media"); else location.hash="media";
+    setTimeout(()=>{ renderArchive(); if(u.ph){ const i=lbList.findIndex(p=>p.g===u.ph); if(i>=0) lbOpen(i); } else document.getElementById("aList").scrollIntoView({block:"start"}); },40);
+  });
   document.getElementById("updMore").addEventListener("click",e=>{ const l=document.getElementById("updList"); l.classList.toggle("all"); e.target.textContent=l.classList.contains("all")?"접기 ↑":"전체 보기 ↓"; });
 
   /* 일정 탭: 월간 캘린더 */
