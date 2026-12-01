@@ -3354,11 +3354,16 @@
   const pairMatch=e=>e.co && e.w===pairW && pairSel.every(n=>e.co.includes(n));
   function renderPairChips(){
     const box=document.getElementById("pairBox");
-    if(!PAIR_WS.length){ box.hidden=true; return; }
+    /* 보고 있는 달에 공연이 있는 작품만 */
+    const mk=`${calY}-${String(calM+1).padStart(2,"0")}`;
+    const MWS=PAIR_WS.filter(w=>SCHED.some(e=>e.co&&e.w===w&&e.s.startsWith(mk)));
+    box.hidden=!MWS.length;
+    if(!MWS.length){ pairSel=[]; return; }
+    if(!MWS.includes(pairW)){ pairW=MWS[0]; pairSel=[]; }
     box.classList.toggle("open",pairOpen||pairSel.length>0);
     const ps=PAIRED();
     const wt=w=>w.split("|")[1];
-    document.getElementById("pairTitle").innerHTML=PAIR_WS.length>1?`<button class="pair-x" id="pairClose" aria-label="페어로 보기 닫기">▴</button><span class="pair-sel"><select id="pairWSel" aria-label="작품 선택">${PAIR_WS.map(w=>`<option value="${esc(w)}"${w===pairW?" selected":""}>〈${esc(wt(w))}〉</option>`).join("")}</select></span> 페어로 보기`:`<button class="pair-x" id="pairClose" aria-label="페어로 보기 닫기">▴</button>〈${esc(wt(pairW))}〉 페어로 보기`;
+    document.getElementById("pairTitle").innerHTML=MWS.length>1?`<button class="pair-x" id="pairClose" aria-label="페어로 보기 닫기">▴</button><span class="pair-sel"><select id="pairWSel" aria-label="작품 선택">${MWS.map(w=>`<option value="${esc(w)}"${w===pairW?" selected":""}>〈${esc(wt(w))}〉</option>`).join("")}</select></span> 페어로 보기`:`<button class="pair-x" id="pairClose" aria-label="페어로 보기 닫기">▴</button>〈${esc(wt(pairW))}〉 페어로 보기`;
     const cols=[0,1,2,3].map(i=>[...new Set(ps.map(e=>e.co[i]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko")));
     document.getElementById("pairChips").innerHTML=cols.map(c=>c.map(n=>`<button data-pn="${esc(n)}" class="${pairSel.includes(n)?'on':''}">${esc(n)}</button>`).join("")).join('<i></i>');
     const n=pairSel.length?ps.filter(pairMatch).length:0;
