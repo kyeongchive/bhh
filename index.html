@@ -1028,7 +1028,7 @@
       <h4>휴대폰과 컴퓨터 기록을 합칠 수 있나요?</h4>
       <ul><li>한쪽에서 백업 코드를 복사해 다른 쪽에서 불러오면 돼요.</li></ul>
       <h4>예전 작품 회차는 왜 없나요?</h4>
-      <ul><li>2021년 이전 작품은 정확한 캐스팅표를 확인하는 대로 회차를 넣고 있어요.</li></ul>
+      <ul><li>지금은 2017년 작품부터 회차가 들어가 있어요. 그 이전 작품은 정확한 캐스팅표를 확인하는 대로 넣고 있어요.</li></ul>
       <h4>잘못된 정보를 찾았어요</h4>
       <ul><li>제보·문의의 인스타그램 DM으로 알려 주세요. 확인하는 대로 고칠게요.</li></ul>
       <button class="gd-go" data-go="contact">제보·문의 하기 →</button>
@@ -3262,6 +3262,7 @@
   /* 홈: 오늘의 켱 · N년 전 오늘 · 업데이트 소식 */
   const UPD=[ /* 사이트에 새로 넣은 것: {d:"2026-11-29",k:"일정|영상|기사|사진|기능",t:"내용"} — 최신이 위
      누르면 이동: u:"영상·기사 주소"(새 창) / ph:"photos/사진.jpg"(그 사진 크게) / alb:"연도|작품"(앨범) / go:"guide" 등 메뉴 */
+    {d:"2026-12-01",k:"기능",t:"관극 정산·도장 찍기에 2017 – 2020년 공연 추가",go:"wrap"},
     {d:"2026-12-01",k:"사진",t:"〈두 도시 이야기〉 앨범에 공연 사진 추가",ph:"photos/2026-two-cities-7.jpg"},
     {d:"2026-12-01",k:"영상",t:"11. 30 뮤이어 콘서트 포토타임 팬캠 추가",u:"https://youtube.com/shorts/wBVlxEMSwDs"},
     {d:"2026-11-30",k:"영상",t:"라플위클리 HOT & NEW 〈두 도시 이야기〉 편 영상 추가",u:"https://youtu.be/Y70tqWCoGIg"},
@@ -3826,7 +3827,7 @@
   /* ---------- 정산 페이지 ---------- */
   function renderWrap(){
     if(typeof wrTab!=="undefined"&&wrTab==="rec"){ renderRec(); return; }
-    const ny=t0().getFullYear(), ys=[]; for(let y=ny;y>=2021;y--) ys.push(y);
+    const ny=t0().getFullYear(), y0=Math.min(ny,...SCHED.filter(markable).map(e=>+e.s.slice(0,4))), ys=[]; for(let y=ny;y>=y0;y--) ys.push(y); /* 회차가 있는 가장 이른 해부터 */
     document.getElementById("wrYears").innerHTML=ys.map(y=>`<button data-y="${y}" class="${wrYs.includes(y)?"on":""}">${y}</button>`).join("");
     const D=wrData(wrYs);
     document.getElementById("wrStat").innerHTML=`<span><b>${D.perf.length}</b>회 공연</span><span><b>${D.off.length}</b>개 행사</span><span><b>${D.posters.length}</b>개 작품</span>`;
