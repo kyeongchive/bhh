@@ -1317,7 +1317,7 @@
       {k:"팬캠",t:"[4K] 210620 낮 마마 돈 크라이 커튼콜 — 백형훈, 박영수",ch:"BOX20",sd:"2021-06-20",u:"https://youtu.be/TWj-Do8sh64"}],links:[
       {k:"영상",t:"〈마마돈크라이〉 B대면인터뷰 — 백형훈 / 프로페서V",ch:"R&D works",sd:"2021-04-06",u:"https://youtu.be/M-1We37zXmM"},
       {k:"인터뷰",t:"데뷔 10년 백형훈 인터뷰 · 프로페서V 프로필",ch:"문화일보",sd:"2020-03-01",u:"https://www.munhwa.com/article/11174515"}]},
-    "2020|고스트": {d:"2020. 10. 6 – 2021. 3. 14 · 디큐브아트센터", links:[
+    "2020|고스트": {d:"2020. 10. 6 – 2021. 3. 14 · 디큐브아트센터", gallery:["photos/2020-ghost-4.jpg","photos/2020-ghost-2.jpg","photos/2020-ghost-3.jpg"], links:[
       {k:"영상",t:"진욱샘과 형훈칼에게 MBTI 테스트를 시켜보았다 — 뮤지컬 〈고스트〉 ver. MBTI 테스트",ch:"SEENSEE COMPANY",sd:"2020-11-06",u:"https://youtu.be/9iP5Sw2H1pM"},
       {k:"영상",t:"[더뮤지컬] 스테이지 〈고스트〉 2020 공연 하이라이트 1부 — 주원·박지연·김승대·백형훈 외",ch:"THE MUSICAL",sd:"2020-10-15",u:"https://youtu.be/UX06B3XV1qE"},
       {k:"영상",t:"[더뮤지컬] 스테이지 〈고스트〉 2020 공연 하이라이트 2부 — 김진욱·박지연·박준면·백형훈 외",ch:"THE MUSICAL",sd:"2020-10-15",u:"https://youtu.be/kK1d5wLdU18"},
@@ -1681,8 +1681,10 @@
   }
   /* 가로 사진 썸네일에서 배우님 쪽이 보이도록 위치 지정 (사진 경로: "가로% 세로%") */
   /* 사진 출처 (팬이 아닌 제작사·공식 쪽 사진): 사진 경로 → 인스타 아이디. "📷 instagram @아이디"로 표시 */
-  const PCR_ID={"photos/2026-two-cities-2.jpg":"brianyimyh","photos/2026-two-cities-3.jpg":"brianyimyh","photos/2026-two-cities-4.jpg":"shin_sung_rok","photos/2026-two-cities-5.jpg":"brianyimyh","photos/2026-two-cities-6.jpg":"brianyimyh"};
-  const PCR=Object.fromEntries(Object.entries(PCR_ID).map(([k,v])=>[k,{s:"📷 instagram @"+v,l:"📷 instagram @"+v}]));
+  const PCR_ID={"photos/2020-ghost-2.jpg":"instagram 김진욱","photos/2020-ghost-3.jpg":"instagram 김진욱","photos/2020-ghost-4.jpg":"신시컴퍼니","photos/2026-two-cities-2.jpg":"brianyimyh","photos/2026-two-cities-3.jpg":"brianyimyh","photos/2026-two-cities-4.jpg":"shin_sung_rok","photos/2026-two-cities-5.jpg":"brianyimyh","photos/2026-two-cities-6.jpg":"brianyimyh"};
+  /* 값이 영문 아이디면 "📷 instagram @아이디", 📰로 시작하면 그대로(언론사), 그 밖의 글자면 "📷 글자" */
+  const pcrTxt=v=>/^[\w.]+$/.test(v)?"📷 instagram @"+v:/^📰/.test(v)?v:"📷 "+v;
+  const PCR=Object.fromEntries(Object.entries(PCR_ID).map(([k,v])=>[k,{s:pcrTxt(v),l:pcrTxt(v)}]));
   const GPOS={"photos/2026-two-cities-2.jpg":"65% 30%","photos/2026-two-cities-3.jpg":"25% 40%","photos/2026-two-cities-4.jpg":"82% 35%","photos/2026-two-cities-5.jpg":"79% 40%","photos/2026-two-cities-6.jpg":"74% 40%","photos/2026-two-cities-7.jpg":"50% 30%","photos/2026-gone-tomorrow-4.jpg":"24% 50%","photos/2026-gone-tomorrow-5.jpg":"68% 40%","photos/2026-gone-tomorrow-6.jpg":"26% 50%","photos/2026-gone-tomorrow-7.jpg":"57% 30%","photos/2026-gone-tomorrow-8.jpg":"50% 20%","photos/2026-gone-tomorrow-9.jpg":"44% 40%","photos/2026-gone-tomorrow-10.jpg":"22% 25%"};
   let aAlbum=null, lbList=[], lbI=0;
   function albums(){ return works.map(w=>({w,ph:[w.img,...(detOf(w).gallery||[])].filter(Boolean)})).filter(a=>a.ph.length); }
@@ -3262,6 +3264,7 @@
   /* 홈: 오늘의 켱 · N년 전 오늘 · 업데이트 소식 */
   const UPD=[ /* 사이트에 새로 넣은 것: {d:"2026-11-29",k:"일정|영상|기사|사진|기능",t:"내용"} — 최신이 위
      누르면 이동: u:"영상·기사 주소"(새 창) / ph:"photos/사진.jpg"(그 사진 크게) / alb:"연도|작품"(앨범) / go:"guide" 등 메뉴 */
+    {d:"2026-12-01",k:"사진",t:"〈고스트〉 앨범에 사진 3장 추가",alb:"2020|고스트"},
     {d:"2026-12-01",k:"기능",t:"관극 정산·도장 찍기에 2017 – 2020년 공연 추가",go:"wrap"},
     {d:"2026-12-01",k:"사진",t:"〈두 도시 이야기〉 앨범에 공연 사진 추가",ph:"photos/2026-two-cities-7.jpg"},
     {d:"2026-12-01",k:"영상",t:"11. 30 뮤이어 콘서트 포토타임 팬캠 추가",u:"https://youtube.com/shorts/wBVlxEMSwDs"},
