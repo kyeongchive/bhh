@@ -641,6 +641,9 @@
   .seen-pr{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--gold)}
   .seen-p{width:200px;max-width:70%;background:var(--bg);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:12px;padding:3px 10px;text-align:right}
   .seen-p:focus{outline:none;border-color:var(--gold)}
+  .seen-p:disabled{opacity:.55}
+  .fr-b{flex:none;background:none;border:1px solid var(--line);border-radius:999px;color:var(--mute);font:inherit;font-size:11.5px;padding:3px 10px;cursor:pointer;white-space:nowrap}
+  .fr-b.on{border-color:var(--gold);color:var(--bg);background:var(--gold)}
   .seen-st{float:right;margin:-2px 2px 4px 10px;width:46px;height:46px;border:2px dashed var(--gold);border-radius:50%;background:none;color:var(--gold);font-family:"Song Myung",var(--serif);font-size:23px;line-height:1;cursor:pointer;transform:rotate(-10deg);animation:stampIn .32s cubic-bezier(.3,1.6,.5,1)}
   .seen-st:hover{opacity:.7}
   .seen-st.plan{border-style:dotted;border-color:rgba(201,164,106,.6);color:rgba(201,164,106,.75);font-size:13.5px;letter-spacing:-.02em}
@@ -692,7 +695,7 @@
   .rec-y{margin:0 0 26px}
   .rec-y h3{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--serif);font-size:18px;border-bottom:1px solid var(--gold);padding-bottom:8px;margin-bottom:2px}
   .rec-y h3 small{font-family:var(--sans);font-size:12.5px;color:var(--mute);font-weight:400}
-  .rec-row{display:grid;grid-template-columns:118px 1fr 130px 30px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .rec-row{display:grid;grid-template-columns:118px 1fr 130px auto 30px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
   .rec-row .d{color:var(--mute);font-variant-numeric:tabular-nums;font-size:12.5px}
   .rec-row .t small{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}
   .rec-row .pr{text-align:right;font-variant-numeric:tabular-nums;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:13px;padding:5px 11px}
@@ -701,7 +704,7 @@
   .rec-row .rx{background:none;border:1px solid transparent;border-radius:50%;width:28px;height:28px;color:var(--mute);font-size:16px;cursor:pointer}
   .rec-row .rx:hover{border-color:#d98a83;color:#d98a83}
   .rec-tag{display:inline-block;font-size:10.5px;border:1px dotted var(--gold);color:var(--gold);border-radius:999px;padding:0 6px;margin-left:6px;vertical-align:1px}
-  @media(max-width:640px){.rec-row .pr,.seen-p,.im-row .p,.wr-in{font-size:16px}.rec-row{grid-template-columns:1fr 120px 28px;gap:8px}.rec-row .d{grid-column:1/-1;margin-bottom:-6px}}
+  @media(max-width:640px){.rec-row .pr,.seen-p,.im-row .p,.wr-in{font-size:16px}.rec-row{grid-template-columns:1fr 104px auto 28px;gap:6px}.rec-row .d{grid-column:1/-1;margin-bottom:-6px}}
   .im-btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .im-up{display:inline-block;background:var(--gold);color:#17130f;border:0;border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
   .im-link{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
@@ -3788,6 +3791,7 @@
   /* 홈: 오늘의 켱 · N년 전 오늘 · 업데이트 소식 */
   const UPD=[ /* 사이트에 새로 넣은 것: {d:"2026-11-29",k:"일정|영상|기사|사진|기능",t:"내용"} — 최신이 위
      누르면 이동: u:"영상·기사 주소"(새 창) / ph:"photos/사진.jpg"(그 사진 크게) / alb:"연도|작품"(앨범) / go:"guide" 등 메뉴 */
+    {d:"2026-12-03",k:"기능",t:"티켓값 옆 ‘무료’ 버튼 — 초대권·양도 등 무료 관극도 기록돼요"},
     {d:"2026-12-03",k:"영상",t:"2016 〈씨왓아이워너씨〉 씨왓 TV 3탄 영상 추가",u:"https://youtu.be/EOlMwxHujw4"},
     {d:"2026-12-03",k:"영상",t:"깨알켱 · 투머치 김호영 〈킹키부츠〉 백스테이지 영상 추가",u:"https://youtu.be/XsPv-_hmFVo"},
     {d:"2026-12-03",k:"기능",t:"깨알켱을 작품별로도 모아 볼 수 있게 정리",go:"media"},
@@ -3924,7 +3928,7 @@
     document.getElementById("calSub").textContent=title+` · ${items.length}개`;
     document.getElementById("calList").innerHTML = items.length ? `<ul class="cal-list">${items.map(ev=>{
       const w=ev.w && works.find(x=>x.y+"|"+x.t===ev.w);
-      return `<li style="--c:${SK[ev.k]}"><div class="when">${ev.e?`${fmtD(ev.s)}<small>– ${fmtD(ev.e)}</small>`:`${fmtD(ev.s)}${ev.tm?`<small>${ev.tm}</small>`:""}`}</div><div>${markable(ev)?(seen[evKey(ev)]?(isPlan(ev)?`<button class="seen-st plan" data-seen="${esc(evKey(ev))}" title="다시 누르면 취소돼요" aria-label="볼 예정 (누르면 취소)">예정</button>`:`<button class="seen-st" data-seen="${esc(evKey(ev))}" title="다시 누르면 취소돼요" aria-label="본 회차 (누르면 취소)">${STAMP}</button>`):`<button class="seen-b" data-seen="${esc(evKey(ev))}">${isPlan(ev)?"볼 예정":"봤어요"}</button>`):""}<div class="t"><span class="k">${ev.k}</span>${esc(ev.t)}</div><div class="m">${[ev.note,ev.pl].filter(Boolean).map(esc).join(" · ")}${w?` · <a href="#" data-cw="${works.indexOf(w)}">작품 보기</a>`:""}${ev.u?` · <a href="${esc(ev.u)}" target="_blank" rel="noopener">자세히 ↗</a>`:""}</div>${ev.co?`<div class="pr">with ${ev.co.filter(Boolean).map(n=>pairSel.includes(n)?`<b>${esc(n)}</b>`:esc(n)).join(" · ")}</div>`:""}${markable(ev)&&seen[evKey(ev)]?`<label class="seen-pr">티켓값 <input class="seen-p" inputmode="numeric" placeholder="입력하면 켱수증에 들어가요" data-pk="${esc(evKey(ev))}" value="${seen[evKey(ev)].p?wn(seen[evKey(ev)].p):""}"></label>`:""}</div></li>`;
+      return `<li style="--c:${SK[ev.k]}"><div class="when">${ev.e?`${fmtD(ev.s)}<small>– ${fmtD(ev.e)}</small>`:`${fmtD(ev.s)}${ev.tm?`<small>${ev.tm}</small>`:""}`}</div><div>${markable(ev)?(seen[evKey(ev)]?(isPlan(ev)?`<button class="seen-st plan" data-seen="${esc(evKey(ev))}" title="다시 누르면 취소돼요" aria-label="볼 예정 (누르면 취소)">예정</button>`:`<button class="seen-st" data-seen="${esc(evKey(ev))}" title="다시 누르면 취소돼요" aria-label="본 회차 (누르면 취소)">${STAMP}</button>`):`<button class="seen-b" data-seen="${esc(evKey(ev))}">${isPlan(ev)?"볼 예정":"봤어요"}</button>`):""}<div class="t"><span class="k">${ev.k}</span>${esc(ev.t)}</div><div class="m">${[ev.note,ev.pl].filter(Boolean).map(esc).join(" · ")}${w?` · <a href="#" data-cw="${works.indexOf(w)}">작품 보기</a>`:""}${ev.u?` · <a href="${esc(ev.u)}" target="_blank" rel="noopener">자세히 ↗</a>`:""}</div>${ev.co?`<div class="pr">with ${ev.co.filter(Boolean).map(n=>pairSel.includes(n)?`<b>${esc(n)}</b>`:esc(n)).join(" · ")}</div>`:""}${markable(ev)&&seen[evKey(ev)]?`<label class="seen-pr">티켓값 <input class="seen-p" inputmode="numeric" placeholder="${seen[evKey(ev)].f?"무료 관극":"입력하면 켱수증에 들어가요"}" data-pk="${esc(evKey(ev))}" value="${seen[evKey(ev)].p?wn(seen[evKey(ev)].p):""}" ${seen[evKey(ev)].f?"disabled":""}><button type="button" class="fr-b${seen[evKey(ev)].f?" on":""}" data-fr="${esc(evKey(ev))}" title="초대권·양도 등 무료로 본 회차">무료</button></label>`:""}</div></li>`;
     }).join("")}</ul>` : `<div class="empty">${pairSel.length?"선택한 배우들과 함께 서는 회차가 없어요.":calSel?"이 날은 등록된 일정이 없어요.":"이번 달 등록된 일정이 없어요."}</div>`;
   }
   document.getElementById("cal").addEventListener("click",e=>{const b=e.target.closest(".d"); if(!b)return; calSel = calSel===b.dataset.d?null:b.dataset.d; renderCal();});
@@ -4396,9 +4400,9 @@
     const D=wrData(wrYs);
     document.getElementById("wrStat").innerHTML=`<span><b>${D.perf.length}</b>회 공연</span><span><b>${D.off.length}</b>개 행사</span><span><b>${D.posters.length}</b>개 작품</span>`;
     const nk=document.getElementById("wrNick"); if(document.activeElement!==nk) nk.value=WR.get("nick","");
-    const miss=D.all.filter(e=>!seen[evKey(e)].p);
+    const miss=D.all.filter(e=>!seen[evKey(e)].p&&!seen[evKey(e)].f);
     document.getElementById("wrList").innerHTML=!D.all.length?`<div class="wr-empty">아직 도장을 찍은 회차가 없어요. 일정 탭에서 다녀온 회차에 봤어요를 눌러 주세요.</div>`
-      :!miss.length?`<div class="wr-ok">도장 찍은 ${D.all.length}회 모두 티켓값을 적었어요.</div>`
+      :!miss.length?`<div class="wr-ok">도장 찍은 ${D.all.length}회 모두 티켓값을 적었어요. (무료 관극 포함)</div>`
       :`<div class="wr-miss-h">티켓값을 안 적은 회차 <b>${miss.length}</b> / ${D.all.length}</div><ul class="wr-miss">${miss.map(e=>`<li><span>${D.multi?e.s.slice(2,4)+". ":""}${fmtD(e.s)}${e.tm?" "+e.tm:""}</span>${esc(e.t)}</li>`).join("")}</ul>`;
     const av=new Set(wrScenes(Object.assign({},D))); document.getElementById("wrScenes").innerHTML=WR_SC.map(([id,nm,sub,fx])=>`<label class="wr-sw ${!fx&&!wrOff[id]&&!av.has(id)?"na":""}"><span class="nm">${nm}${sub?`<small>${sub}</small>`:""}</span><input type="checkbox" data-sc="${id}" ${wrOff[id]?"":"checked"} ${fx?"disabled":""}><span class="tg"></span></label>`).join("");
     wrPlay();
@@ -4424,7 +4428,7 @@
   async function bkMake(){
     const byK={}; SCHED.forEach(e=>{ if(markable(e)) byK[evKey(e)]=e; });
     const toks=[], extra={};
-    Object.entries(seen).forEach(([k,v])=>{ const e=byK[k], p=+(v&&v.p||0); if(!e){ extra[k]=v; return; } toks.push(bkTok(e)+(p?"."+(p%100?p.toString(36)+"x":(p/100).toString(36)):"")); });
+    Object.entries(seen).forEach(([k,v])=>{ const e=byK[k], p=+(v&&v.p||0); if(!e){ extra[k]=v; return; } toks.push(bkTok(e)+(p?"."+(p%100?p.toString(36)+"x":(p/100).toString(36)):(v&&v.f?".f":""))); });
     let body=encodeURIComponent(WR.get("nick",""))+";"+toks.join(",")+(Object.keys(extra).length?";"+encodeURIComponent(JSON.stringify(extra)):"");
     try{ if(window.CompressionStream){ const z=b64u.enc(await zip(body)); if(z.length<body.length) return "KC3:"+z; } }catch(e){}
     return "KC2:"+body;
@@ -4435,7 +4439,7 @@
     let body=code.slice(4); if(code.startsWith("KC3:")) body=await zip(b64u.dec(body),true);
     const [nk,tk,ex]=body.split(";"); const byT={}; const REV=Object.fromEntries(Object.entries(TREN).map(([a,b])=>[b,a])); SCHED.forEach(e=>{ if(!markable(e)) return; byT[bkTok(e)]=evKey(e); if(REV[e.t]) byT[bkTok({...e,t:REV[e.t]})]=evKey(e); });
     const out={}; let miss=0;
-    (tk?tk.split(","):[]).forEach(t=>{ const [id,pp]=t.split("."); const k=byT[id]; if(!k){ miss++; return; } out[k]=pp?{p:pp.endsWith("x")?parseInt(pp,36):parseInt(pp,36)*100}:{}; });
+    (tk?tk.split(","):[]).forEach(t=>{ const [id,pp]=t.split("."); const k=byT[id]; if(!k){ miss++; return; } out[k]=pp==="f"?{f:1}:pp?{p:pp.endsWith("x")?parseInt(pp,36):parseInt(pp,36)*100}:{}; });
     if(ex) Object.assign(out,JSON.parse(decodeURIComponent(ex)));
     return {seen:out,nick:decodeURIComponent(nk||""),miss};
   }
@@ -4453,18 +4457,19 @@
   var wrTab="main";
   function renderRec(){
     const today=ds(t0()), all=SCHED.filter(e=>markable(e)&&seen[evKey(e)]).sort((a,b)=>(b.s+(b.tm||"")).localeCompare(a.s+(a.tm||"")));
-    const P=e=>+(seen[evKey(e)].p||0), sum=all.reduce((a,e)=>a+P(e),0), done=all.filter(e=>e.s<=today).length;
-    document.getElementById("recSum").innerHTML=all.length?`<span><b>${done}</b>회 관극</span>${all.length>done?`<span><b>${all.length-done}</b>회 예정</span>`:""}<span><b>₩${wn(sum)}</b>티켓값 합계</span>`:"";
+    const P=e=>+(seen[evKey(e)].p||0), F=e=>!!seen[evKey(e)].f, sum=all.reduce((a,e)=>a+P(e),0), done=all.filter(e=>e.s<=today).length, freeN=all.filter(F).length;
+    document.getElementById("recSum").innerHTML=all.length?`<span><b>${done}</b>회 관극</span>${all.length>done?`<span><b>${all.length-done}</b>회 예정</span>`:""}<span><b>₩${wn(sum)}</b>티켓값 합계</span>${freeN?`<span><b>${freeN}</b>회 무료 관극</span>`:""}`:"";
     if(!all.length){ document.getElementById("recList").innerHTML=`<div class="wr-empty">아직 도장을 찍은 회차가 없어요. 일정 탭에서 봤어요 / 볼 예정을 눌러 주세요.</div>`; return; }
     const ys=[...new Set(all.map(e=>e.s.slice(0,4)))];
     document.getElementById("recList").innerHTML=ys.map(y=>{ const L=all.filter(e=>e.s.startsWith(y)), ys2=L.reduce((a,e)=>a+P(e),0);
-      return `<section class="rec-y"><h3>${y}<small>${L.length}회 · ₩${wn(ys2)}</small></h3>${L.map(e=>`<div class="rec-row"><span class="d">${fmtD(e.s)}${e.tm?" "+e.tm:""}</span><span class="t">${esc(e.t)}${e.s>today?`<span class="rec-tag">예정</span>`:""}${e.pl?`<small>${esc(e.pl)}</small>`:""}</span><input class="pr" inputmode="numeric" placeholder="₩ 티켓값" data-rp="${esc(evKey(e))}" value="${P(e)?wn(P(e)):""}" aria-label="티켓값"><button class="rx" data-rx="${esc(evKey(e))}" aria-label="기록 삭제" title="기록 삭제">×</button></div>`).join("")}</section>`; }).join("");
+      return `<section class="rec-y"><h3>${y}<small>${L.length}회 · ₩${wn(ys2)}</small></h3>${L.map(e=>`<div class="rec-row"><span class="d">${fmtD(e.s)}${e.tm?" "+e.tm:""}</span><span class="t">${esc(e.t)}${e.s>today?`<span class="rec-tag">예정</span>`:""}${e.pl?`<small>${esc(e.pl)}</small>`:""}</span><input class="pr" inputmode="numeric" placeholder="${F(e)?"무료":"₩ 티켓값"}" data-rp="${esc(evKey(e))}" value="${P(e)?wn(P(e)):""}" aria-label="티켓값" ${F(e)?"disabled":""}><button type="button" class="fr-b${F(e)?" on":""}" data-rf="${esc(evKey(e))}" title="초대권·양도 등 무료로 본 회차">무료</button><button class="rx" data-rx="${esc(evKey(e))}" aria-label="기록 삭제" title="기록 삭제">×</button></div>`).join("")}</section>`; }).join("");
   }
   document.getElementById("wrTabs").addEventListener("click",e=>{ const b=e.target.closest("[data-wt]"); if(!b) return; wrTab=b.dataset.wt;
     document.querySelectorAll("#wrTabs button").forEach(x=>x.classList.toggle("on",x===b));
     document.getElementById("wrMain").hidden=wrTab!=="main"; document.getElementById("wrRecView").hidden=wrTab!=="rec";
     if(wrTab==="rec"){ cancelAnimationFrame(wrRaf); renderRec(); } else renderWrap(); });
-  document.getElementById("recList").addEventListener("change",e=>{ const k=e.target.dataset.rp; if(k==null||!seen[k]) return; const v=parseInt(e.target.value.replace(/[^\d]/g,""))||0; if(v) seen[k].p=v; else delete seen[k].p; saveSeen(); const y=document.scrollingElement.scrollTop; renderRec(); document.scrollingElement.scrollTop=y; });
+  document.getElementById("recList").addEventListener("change",e=>{ const k=e.target.dataset.rp; if(k==null||!seen[k]) return; const v=parseInt(e.target.value.replace(/[^\d]/g,""))||0; if(v){ seen[k].p=v; delete seen[k].f; } else delete seen[k].p; saveSeen(); const y=document.scrollingElement.scrollTop; renderRec(); document.scrollingElement.scrollTop=y; });
+  document.getElementById("recList").addEventListener("click",e=>{ const b=e.target.closest("[data-rf]"); if(!b) return; const k=b.dataset.rf; if(!seen[k]) return; if(seen[k].f) delete seen[k].f; else { seen[k].f=1; delete seen[k].p; } saveSeen(); const y=document.scrollingElement.scrollTop; renderRec(); document.scrollingElement.scrollTop=y; });
   document.getElementById("recList").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.dataset.rp!=null) e.target.blur(); });
   document.getElementById("recList").addEventListener("click",e=>{ const k=e.target.dataset.rx; if(k==null) return; delete seen[k]; saveSeen(); renderRec(); });
   /* ---------- 예매내역(캡쳐·텍스트)으로 도장 찍기 ---------- */
@@ -4521,8 +4526,8 @@
       seen[c.k]=Object.assign(seen[c.k]||{}, pv?{p:pv}:{}); n++; });
     saveSeen(); imCands=[]; document.getElementById("imRes").innerHTML=""; document.getElementById("imStat").textContent=n?`${n}개 회차에 도장을 찍었어요. 공연일이 아직 안 지난 회차는 공연이 끝나면 정산에 들어가요.`:"선택한 회차가 없어요."; renderWrap(); });
   /* 일정 탭: ✓ 봤어요 */
-  document.getElementById("calList").addEventListener("click",e=>{ const b=e.target.closest("[data-seen]"); if(!b) return; const k=b.dataset.seen; if(seen[k]) delete seen[k]; else seen[k]={}; saveSeen(); renderCal(); if(seen[k]){ const i=[...document.querySelectorAll("#calList .seen-p")].find(x=>x.dataset.pk===k); if(i) i.focus({preventScroll:true}); } });
-  document.getElementById("calList").addEventListener("change",e=>{ const k=e.target.dataset.pk; if(k==null||!seen[k]) return; const v=parseInt(e.target.value.replace(/[^\d]/g,""))||0; seen[k].p=v||undefined; saveSeen(); e.target.value=v?wn(v):""; });
+  document.getElementById("calList").addEventListener("click",e=>{ const fb=e.target.closest("[data-fr]"); if(fb){ e.preventDefault(); const k=fb.dataset.fr; if(!seen[k]) return; if(seen[k].f) delete seen[k].f; else { seen[k].f=1; delete seen[k].p; } saveSeen(); renderCal(); return; } const b=e.target.closest("[data-seen]"); if(!b) return; const k=b.dataset.seen; if(seen[k]) delete seen[k]; else seen[k]={}; saveSeen(); renderCal(); if(seen[k]){ const i=[...document.querySelectorAll("#calList .seen-p")].find(x=>x.dataset.pk===k); if(i) i.focus({preventScroll:true}); } });
+  document.getElementById("calList").addEventListener("change",e=>{ const k=e.target.dataset.pk; if(k==null||!seen[k]) return; const v=parseInt(e.target.value.replace(/[^\d]/g,""))||0; seen[k].p=v||undefined; if(v) delete seen[k].f; saveSeen(); e.target.value=v?wn(v):""; });
   document.getElementById("calList").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.classList.contains("seen-p")) e.target.blur(); });
   window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
   show(location.hash.slice(1));
