@@ -4457,8 +4457,8 @@
   var wrTab="main";
   function renderRec(){
     const today=ds(t0()), all=SCHED.filter(e=>markable(e)&&seen[evKey(e)]).sort((a,b)=>(b.s+(b.tm||"")).localeCompare(a.s+(a.tm||"")));
-    const P=e=>+(seen[evKey(e)].p||0), F=e=>!!seen[evKey(e)].f, sum=all.reduce((a,e)=>a+P(e),0), done=all.filter(e=>e.s<=today).length, freeN=all.filter(F).length;
-    document.getElementById("recSum").innerHTML=all.length?`<span><b>${done}</b>회 관극</span>${all.length>done?`<span><b>${all.length-done}</b>회 예정</span>`:""}<span><b>₩${wn(sum)}</b>티켓값 합계</span>${freeN?`<span><b>${freeN}</b>회 무료 관극</span>`:""}`:"";
+    const P=e=>+(seen[evKey(e)].p||0), F=e=>!!seen[evKey(e)].f, sum=all.reduce((a,e)=>a+P(e),0), done=all.filter(e=>e.s<=today).length;
+    document.getElementById("recSum").innerHTML=all.length?`<span><b>${done}</b>회 관극</span>${all.length>done?`<span><b>${all.length-done}</b>회 예정</span>`:""}<span><b>₩${wn(sum)}</b>티켓값 합계</span>`:"";
     if(!all.length){ document.getElementById("recList").innerHTML=`<div class="wr-empty">아직 도장을 찍은 회차가 없어요. 일정 탭에서 봤어요 / 볼 예정을 눌러 주세요.</div>`; return; }
     const ys=[...new Set(all.map(e=>e.s.slice(0,4)))];
     document.getElementById("recList").innerHTML=ys.map(y=>{ const L=all.filter(e=>e.s.startsWith(y)), ys2=L.reduce((a,e)=>a+P(e),0);
