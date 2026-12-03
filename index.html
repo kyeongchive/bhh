@@ -543,6 +543,8 @@
   .pgrid .alb .cnt{position:absolute;right:8px;bottom:8px;background:rgba(10,9,8,.78);color:var(--ink);font-size:11.5px;padding:3px 9px;border-radius:999px}
   .alb-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 16px}
   .alb-head button{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+  .ev-pick{margin:0 0 6px}
+  .ev-meta{font-size:13px;color:var(--mute);margin:0 0 14px}
   .alb-head h3{margin:0;font-family:var(--serif);font-weight:700;font-size:22px}
   .alb-head span{color:var(--mute);font-size:13px}
   .plb{position:fixed;inset:0;z-index:1000;background:#0b0a09;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 12px 20px}
@@ -1749,16 +1751,21 @@
   function archivePhotos(){
     const out=[];
     works.forEach(w=>{ [w.img,...(detOf(w).gallery||[])].filter(Boolean).forEach((g,j)=>out.push({g,w,pos:j?"50% 30%":(w.pos||"50% 20%")})); });
+    EV_ALB.forEach(e=>e.ph.forEach(g=>out.push({g,w:null})));
     return out;
   }
   /* 가로 사진 썸네일에서 배우님 쪽이 보이도록 위치 지정 (사진 경로: "가로% 세로%") */
   /* 사진 출처 (팬이 아닌 제작사·공식 쪽 사진): 사진 경로 → 인스타 아이디. "📷 instagram @아이디"로 표시 */
-  const PCR_ID={"photos/2020-midnight-2.jpg":"instagram 박은석","photos/2020-midnight-3.jpg":"instagram 유리아","photos/2020-midnight-4.jpg":"instagram 신동민","photos/2020-midnight-5.jpg":"instagram 신동민","photos/2020-last-statement-2.jpg":"공식 포스터","photos/2020-last-statement-3.jpg":"instagram 최민우","photos/2020-last-statement-4.jpg":"instagram 최민우","photos/2020-last-statement-5.jpg":"instagram 최민우","photos/2020-last-statement-6.jpg":"instagram 최민우","photos/2020-last-statement-7.jpg":"instagram 최민우","photos/2020-little-women-2.jpg":"instagram 소정화","photos/2020-little-women-3.jpg":"instagram 소정화","photos/2020-little-women-4.jpg":"instagram 백형훈","photos/2020-little-women-5.jpg":"instagram 홍지희","photos/2019-fanletter-2.jpg":"instagram 백형훈","photos/2019-fanletter-3.jpg":"instagram 김수연","photos/2019-fanletter-4.jpg":"instagram 이지나","photos/2019-fanletter-5.jpg":"instagram 소정화","photos/2014-goddess-2.jpg":"instagram 백형훈","photos/2016-trace-u-2.jpg":"instagram 백형훈","photos/2020-ghost-2.jpg":"instagram 김진욱","photos/2020-ghost-3.jpg":"instagram 김진욱","photos/2020-ghost-4.jpg":"신시컴퍼니","photos/2026-two-cities-2.jpg":"brianyimyh","photos/2026-two-cities-3.jpg":"brianyimyh","photos/2026-two-cities-4.jpg":"shin_sung_rok","photos/2026-two-cities-5.jpg":"brianyimyh","photos/2026-two-cities-6.jpg":"brianyimyh"};
+  const PCR_ID={"photos/2026-muyear-1.jpg":"23_kimsungsoo","photos/2026-muyear-2.jpg":"23_kimsungsoo","photos/2026-muyear-3.jpg":"23_kimsungsoo","photos/2026-muyear-4.jpg":"23_kimsungsoo","photos/2020-midnight-2.jpg":"instagram 박은석","photos/2020-midnight-3.jpg":"instagram 유리아","photos/2020-midnight-4.jpg":"instagram 신동민","photos/2020-midnight-5.jpg":"instagram 신동민","photos/2020-last-statement-2.jpg":"공식 포스터","photos/2020-last-statement-3.jpg":"instagram 최민우","photos/2020-last-statement-4.jpg":"instagram 최민우","photos/2020-last-statement-5.jpg":"instagram 최민우","photos/2020-last-statement-6.jpg":"instagram 최민우","photos/2020-last-statement-7.jpg":"instagram 최민우","photos/2020-little-women-2.jpg":"instagram 소정화","photos/2020-little-women-3.jpg":"instagram 소정화","photos/2020-little-women-4.jpg":"instagram 백형훈","photos/2020-little-women-5.jpg":"instagram 홍지희","photos/2019-fanletter-2.jpg":"instagram 백형훈","photos/2019-fanletter-3.jpg":"instagram 김수연","photos/2019-fanletter-4.jpg":"instagram 이지나","photos/2019-fanletter-5.jpg":"instagram 소정화","photos/2014-goddess-2.jpg":"instagram 백형훈","photos/2016-trace-u-2.jpg":"instagram 백형훈","photos/2020-ghost-2.jpg":"instagram 김진욱","photos/2020-ghost-3.jpg":"instagram 김진욱","photos/2020-ghost-4.jpg":"신시컴퍼니","photos/2026-two-cities-2.jpg":"brianyimyh","photos/2026-two-cities-3.jpg":"brianyimyh","photos/2026-two-cities-4.jpg":"shin_sung_rok","photos/2026-two-cities-5.jpg":"brianyimyh","photos/2026-two-cities-6.jpg":"brianyimyh"};
   /* 값이 영문 아이디면 "📷 instagram @아이디", 📰로 시작하면 그대로(언론사), 그 밖의 글자면 "📷 글자" */
   const pcrTxt=v=>/^[\w.]+$/.test(v)?"📷 instagram @"+v:/^📰/.test(v)?v:"📷 "+v;
   const PCR=Object.fromEntries(Object.entries(PCR_ID).map(([k,v])=>[k,{s:pcrTxt(v),l:pcrTxt(v)}]));
-  const GPOS={"photos/2026-two-cities-2.jpg":"65% 30%","photos/2026-two-cities-3.jpg":"25% 40%","photos/2026-two-cities-4.jpg":"82% 35%","photos/2026-two-cities-5.jpg":"79% 40%","photos/2026-two-cities-6.jpg":"74% 40%","photos/2026-two-cities-7.jpg":"50% 30%","photos/2026-gone-tomorrow-4.jpg":"24% 50%","photos/2026-gone-tomorrow-5.jpg":"68% 40%","photos/2026-gone-tomorrow-6.jpg":"26% 50%","photos/2026-gone-tomorrow-7.jpg":"57% 30%","photos/2026-gone-tomorrow-8.jpg":"50% 20%","photos/2026-gone-tomorrow-9.jpg":"44% 40%","photos/2026-gone-tomorrow-10.jpg":"22% 25%"};
-  let aAlbum=null, lbList=[], lbI=0;
+  const GPOS={"photos/2026-muyear-1.jpg":"55% 30%","photos/2026-muyear-2.jpg":"45% 55%","photos/2026-muyear-3.jpg":"15% 70%","photos/2026-muyear-4.jpg":"50% 50%","photos/2026-two-cities-2.jpg":"65% 30%","photos/2026-two-cities-3.jpg":"25% 40%","photos/2026-two-cities-4.jpg":"82% 35%","photos/2026-two-cities-5.jpg":"79% 40%","photos/2026-two-cities-6.jpg":"74% 40%","photos/2026-two-cities-7.jpg":"50% 30%","photos/2026-gone-tomorrow-4.jpg":"24% 50%","photos/2026-gone-tomorrow-5.jpg":"68% 40%","photos/2026-gone-tomorrow-6.jpg":"26% 50%","photos/2026-gone-tomorrow-7.jpg":"57% 30%","photos/2026-gone-tomorrow-8.jpg":"50% 20%","photos/2026-gone-tomorrow-9.jpg":"44% 40%","photos/2026-gone-tomorrow-10.jpg":"22% 25%"};
+  /* 콘서트·행사 앨범: 작품이 아닌 행사 사진 (최근 행사부터) */
+  const EV_ALB=[
+    {t:"뮤이어(MU:YEAR) 콘서트",s:"2026-11-30",pl:"이화여자대학교 삼성홀",ph:["photos/2026-muyear-1.jpg","photos/2026-muyear-2.jpg","photos/2026-muyear-3.jpg","photos/2026-muyear-4.jpg"]},
+  ];
+  let aAlbum=null, aEv=0, lbList=[], lbI=0;
   function albums(){ return works.map(w=>({w,ph:[w.img,...(detOf(w).gallery||[])].filter(Boolean)})).filter(a=>a.ph.length); }
   const sdFmt=l=>{ if(!l.sd) return ""; const [y,m,d]=l.sd.slice(0,10).split("-").map(n=>parseInt(n,10)); return l.ap?`${y}. ${m}.`:`${y}. ${m}. ${d}`; };
   function renderArchive(){
@@ -1782,20 +1789,25 @@
     { const pool=aCur==="사진"?null:items.filter(inType); const n=new Map(); let none=0;
       if(pool) pool.forEach(x=>{ if(!x.ws.length) none++; x.ws.forEach(w=>{const i=works.indexOf(w); n.set(i,(n.get(i)||0)+1);}); });
       else albums().forEach(a=>n.set(works.indexOf(a.w),a.ph.length));
-      if(aWk!=="all"&&aWk!=="none"&&!n.has(+aWk)) n.set(+aWk,0);
+      if(aWk!=="all"&&aWk!=="none"&&aWk!=="ev"&&!n.has(+aWk)) n.set(+aWk,0);
       const ids=[...n.keys()].sort((a,b)=>(+works[b].y-+works[a].y)||(a-b));
       const tot=pool?pool.length:photos.length;
-      document.getElementById("aWk").innerHTML=`<option value="all">전체 작품 (${tot})</option>`+(pool&&(none||aWk==="none")?`<option value="none">작품 외 자료 (${none})</option>`:"")+ids.map(i=>`<option value="${i}">${works[i].y} 〈${esc(works[i].t)}〉 (${n.get(i)})</option>`).join("");
+      document.getElementById("aWk").innerHTML=`<option value="all">전체 작품 (${tot})</option>`+(!pool&&EV_ALB.length?`<option value="ev">콘서트·행사 (${EV_ALB.reduce((a,e)=>a+e.ph.length,0)})</option>`:"")+(pool&&(none||aWk==="none")?`<option value="none">작품 외 자료 (${none})</option>`:"")+ids.map(i=>`<option value="${i}">${works[i].y} 〈${esc(works[i].t)}〉 (${n.get(i)})</option>`).join("");
       if(aCur==="사진"&&aWk==="none") aWk="all";
       document.getElementById("aWk").value=aWk;
       document.querySelectorAll("#aSort button").forEach(b=>b.classList.toggle("on",b.dataset.o===aOrd)); }
     document.getElementById("aNote").innerHTML="";
     if(aCur==="사진"){
-      if(aWk!=="all"&&aAlbum==null) aAlbum=+aWk;
+      if(aWk!=="all"&&aAlbum==null) aAlbum=aWk==="ev"?"ev":+aWk;
       let al=albums(); al.sort((a,b)=>(+b.w.y-+a.w.y)||(works.indexOf(a.w)-works.indexOf(b.w))); if(aOrd==="old") al.reverse();
+      if(aAlbum==="ev"&&EV_ALB.length){ const ev=EV_ALB[aEv]||EV_ALB[0]; const dd=ev.s.split("-").map(Number);
+        lbList=ev.ph.map(g=>({g,c:ev.t}));
+        box.innerHTML=`<div class="alb-head"><button data-back>← 전체 앨범</button><h3>콘서트·행사</h3><span>행사 ${EV_ALB.length}개 · ${EV_ALB.reduce((a,e)=>a+e.ph.length,0)}장</span></div><div class="filters sub ev-pick">${EV_ALB.map((e,i)=>`<button data-ev="${i}" class="${e===ev?"on":""}">${esc(e.t)}</button>`).join("")}</div><p class="ev-meta">${dd[0]}. ${dd[1]}. ${dd[2]}${ev.pl?" · "+esc(ev.pl):""} · ${ev.ph.length}장</p><div class="pgrid">${ev.ph.map((g,i)=>`<button data-ph="${i}"><div class="im"><img src="${g}" style="object-position:${GPOS[g]||"50% 30%"}" alt="${esc(ev.t)} 사진 ${i+1}" loading="lazy">${PCR[g]?`<span class="pcr">${esc(PCR[g].s)}</span>`:""}</div></button>`).join("")}</div>`;
+        return; }
       const a=aAlbum!=null && al.find(x=>works.indexOf(x.w)===aAlbum);
       if(!a){
-        box.innerHTML=`<div class="pgrid">${al.map(x=>`<button class="alb" data-alb="${works.indexOf(x.w)}"><div class="im"><img src="${x.ph[0]}" style="object-position:${x.w.pos||"50% 20%"}" alt="〈${esc(x.w.t)}〉 앨범" loading="lazy"><span class="cnt">${x.ph.length}장</span></div><div class="cp"><b>〈${esc(x.w.t)}〉</b>${x.w.y}${x.w.r?" · "+esc(roleTxt(x.w.r)):""}</div></button>`).join("")}</div>`;
+        const evCard=EV_ALB.length?`<button class="alb" data-alb="ev"><div class="im"><img src="${EV_ALB[0].ph[0]}" style="object-position:${GPOS[EV_ALB[0].ph[0]]||"50% 30%"}" alt="콘서트·행사 앨범" loading="lazy"><span class="cnt">${EV_ALB.reduce((a,e)=>a+e.ph.length,0)}장</span></div><div class="cp"><b>콘서트·행사</b>행사 ${EV_ALB.length}개</div></button>`:"";
+        box.innerHTML=`<div class="pgrid">${evCard}${al.map(x=>`<button class="alb" data-alb="${works.indexOf(x.w)}"><div class="im"><img src="${x.ph[0]}" style="object-position:${x.w.pos||"50% 20%"}" alt="〈${esc(x.w.t)}〉 앨범" loading="lazy"><span class="cnt">${x.ph.length}장</span></div><div class="cp"><b>〈${esc(x.w.t)}〉</b>${x.w.y}${x.w.r?" · "+esc(roleTxt(x.w.r)):""}</div></button>`).join("")}</div>`;
       } else {
         lbList=a.ph.map(g=>({g,c:`〈${a.w.t}〉`}));
         box.innerHTML=`<div class="alb-head"><button data-back>← 전체 앨범</button><h3>〈${esc(a.w.t)}〉</h3><span>${a.w.y}${a.w.r?" · "+esc(roleTxt(a.w.r)):""} · ${a.ph.length}장 · <a href="#" data-w="${aAlbum}" style="color:var(--gold)">작품 정보</a></span></div><div class="pgrid">${a.ph.map((g,i)=>`<button data-ph="${i}"><div class="im"><img src="${g}" style="object-position:${GPOS[g]||(i?"50% 30%":(a.w.pos||"50% 20%"))}" alt="〈${esc(a.w.t)}〉 사진 ${i+1}" loading="lazy">${PCR[g]?`<span class="pcr">${esc(PCR[g].s)}</span>`:""}</div></button>`).join("")}</div>`;
@@ -1808,12 +1820,13 @@
     document.getElementById("aNote").innerHTML=liveNote;
     box.innerHTML=(list.length?`<ul class="alist">${list.map(l=>`<li>${isVid(l.k)?`<a href="${esc(l.u)}" target="_blank" rel="noopener" tabindex="-1">${thumbHTML(l,l.ws[0])}</a>`:""}<span class="tg ${tgCls(l.k)}">${esc(l.k)}</span><div class="main"><a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a><div class="wk">${l.sd?`<span class="dt">${sdFmt(l)}</span>`:""}${l.ch?`<span class="chn${isVid(l.k)?' v':''}">${esc(l.ch)}</span>`:""}${l.ws.length?l.ws.map(w=>`<button data-w="${works.indexOf(w)}">〈${esc(w.t)}〉</button>`).join(""):(()=>{const x=[l.sd?"":(l.dt||""),l.at?l.at+"부터 등장":""].filter(Boolean).join(" · "); return x?`<span>${esc(x)}</span>`:"";})()}</div></div><a class="ar" href="${esc(l.u)}" target="_blank" rel="noopener" aria-label="새 창으로 열기">↗</a></li>`).join("")}</ul>`:`<div class="empty">아직 자료가 없어요.</div>`);
   }
-  document.getElementById("aFilters").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b)return; aCur=b.dataset.a; aSub="all"; aAlbum=null; renderArchive();});
+  document.getElementById("aFilters").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b)return; aCur=b.dataset.a; aSub="all"; aAlbum=null; if(aWk==="ev") aWk="all"; renderArchive();});
   document.getElementById("aSub").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b)return; aSub=b.dataset.s; renderArchive();});
-  document.getElementById("aWk").addEventListener("change",e=>{ aWk=e.target.value; aAlbum=(aCur==="사진"&&aWk!=="all")?+aWk:null; renderArchive(); });
+  document.getElementById("aWk").addEventListener("change",e=>{ aWk=e.target.value; aAlbum=(aCur==="사진"&&aWk!=="all")?(aWk==="ev"?"ev":+aWk):null; aEv=0; renderArchive(); });
   document.getElementById("aSort").addEventListener("click",e=>{const b=e.target.closest("button[data-o]"); if(!b)return; aOrd=b.dataset.o; renderArchive();});
   document.getElementById("aList").addEventListener("click",e=>{
-    const al=e.target.closest("[data-alb]"); if(al){ aAlbum=+al.dataset.alb; aWk=String(aAlbum); renderArchive(); document.getElementById("aList").scrollIntoView({block:"start"}); return; }
+    const evb=e.target.closest("[data-ev]"); if(evb){ aEv=+evb.dataset.ev; renderArchive(); return; }
+    const al=e.target.closest("[data-alb]"); if(al){ aAlbum=al.dataset.alb==="ev"?"ev":+al.dataset.alb; aWk=String(aAlbum); aEv=0; renderArchive(); document.getElementById("aList").scrollIntoView({block:"start"}); return; }
     if(e.target.closest("[data-back]")){ aAlbum=null; aWk="all"; renderArchive(); return; }
     const ph=e.target.closest("[data-ph]"); if(ph){ lbOpen(+ph.dataset.ph); return; }
     const b=e.target.closest("[data-w]"); if(b){ e.preventDefault(); openWorkObj(works[+b.dataset.w]); }
@@ -3829,6 +3842,7 @@
   /* 홈: 오늘의 켱 · N년 전 오늘 · 업데이트 소식 */
   const UPD=[ /* 사이트에 새로 넣은 것: {d:"2026-11-29",k:"일정|영상|기사|사진|기능",t:"내용"} — 최신이 위
      누르면 이동: u:"영상·기사 주소"(새 창) / ph:"photos/사진.jpg"(그 사진 크게) / alb:"연도|작품"(앨범) / go:"guide" 등 메뉴 */
+    {d:"2026-12-04",k:"사진",t:"사진에 ‘콘서트·행사’ 앨범이 생겼어요 — 뮤이어 콘서트 사진 4장",alb:"ev"},
     {d:"2026-12-03",k:"사진",t:"〈두 도시 이야기〉 앨범에 공연 사진 추가",ph:"photos/2026-two-cities-8.jpg"},
     {d:"2026-12-03",k:"기능",t:"티켓값 옆 ‘무료’ 버튼 — 초대권 등 무료 관극도 기록돼요"},
     {d:"2026-12-03",k:"기능",t:"깨알켱을 작품별로도 모아 볼 수 있게 정리",go:"media"},
@@ -3881,6 +3895,7 @@
     document.getElementById("updMore").hidden=UPD.length<=5; }
   document.getElementById("updList").addEventListener("click",e=>{ const a=e.target.closest("[data-upd]"); if(!a) return; e.preventDefault(); const u=UPD[+a.dataset.upd];
     if(u.go){ location.hash=u.go; return; }
+    if(u.alb==="ev"){ aCur="사진"; aSub="all"; aAlbum="ev"; aWk="ev"; aEv=u.ev||0; if(location.hash==="#media") show("media"); else location.hash="media"; setTimeout(()=>{ renderArchive(); document.getElementById("aList").scrollIntoView({block:"start"}); },40); return; }
     const key=u.alb||(works.find(w=>[w.img,...(detOf(w).gallery||[])].includes(u.ph))||{}).y+"|"+(works.find(w=>[w.img,...(detOf(w).gallery||[])].includes(u.ph))||{}).t;
     const w=works.find(x=>x.y+"|"+x.t===key); if(!w) return;
     aCur="사진"; aSub="all"; aAlbum=works.indexOf(w); aWk=String(aAlbum);
