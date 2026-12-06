@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>켱카이브 관리자</title>
+<style>
+  :root{--bg:#0e0c0b;--card:#17140f;--line:#2e2820;--ink:#efe7da;--mute:#a3978a;--gold:#c9a86a;--red:#e7837d;--ok:#7fc4b8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  .wrap{max-width:640px;margin:0 auto;padding:24px 18px 80px}
+  h1{font-size:22px;margin:0 0 4px}
+  h1 i{color:var(--gold);font-style:normal}
+  .sub{color:var(--mute);font-size:13px;margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+  .card h2{font-size:15px;margin:0 0 12px;color:var(--gold)}
+  label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+  input,select,textarea{width:100%;background:#0b0a09;border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;padding:10px 12px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .tabs{display:flex;gap:8px;margin:0 0 14px}
+  .tabs button{flex:1;background:none;border:1px solid var(--line);border-radius:999px;color:var(--mute);padding:10px;font:inherit;cursor:pointer}
+  .tabs button.on{background:var(--gold);border-color:var(--gold);color:#1a140c;font-weight:700}
+  .btn{display:block;width:100%;margin-top:16px;background:var(--gold);color:#1a140c;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}
+  .btn:disabled{opacity:.5}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--ink);font-size:14px}
+  .chk input{width:auto}
+  .hint{font-size:12px;color:var(--mute);margin:6px 0 0}
+  .msg{margin-top:12px;font-size:14px;white-space:pre-line}
+  .msg.ok{color:var(--ok)}.msg.err{color:var(--red)}
+  .prev{margin-top:10px;max-width:220px;border-radius:10px;display:none}
+  .list{list-style:none;margin:0;padding:0}
+  .list li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+  .list li:first-child{border-top:0}
+  .list .tg{flex:none;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mute)}
+  .list .t{flex:1;word-break:break-all}
+  .list .t small{display:block;color:var(--mute)}
+  .list button{flex:none;background:none;border:1px solid var(--line);border-radius:8px;color:var(--red);font:inherit;font-size:12px;padding:3px 8px;cursor:pointer}
+  details summary{cursor:pointer;color:var(--mute);font-size:13px}
+  details ol{font-size:13px;color:var(--mute);padding-left:18px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><i>Kyeongchive</i> 관리자</h1>
+  <p class="sub">영상 링크와 사진을 직접 올리는 페이지예요. 저장하면 1~2분 뒤 사이트에 반영돼요.</p>
+
+  <div class="card" id="setup">
+    <h2>① GitHub 연결</h2>
+    <label for="tok">접근 토큰</label>
+    <input id="tok" type="password" autocomplete="off" placeholder="github_pat_로 시작하는 토큰">
+    <p class="hint">토큰은 이 기기 브라우저에만 저장돼요. 다른 사람에게 보여주지 마세요.</p>
+    <button class="btn" id="tokSave">연결하기</button>
+    <div class="msg" id="tokMsg"></div>
+    <details style="margin-top:12px"><summary>토큰 만드는 방법</summary>
+      <ol>
+        <li>GitHub 로그인 → 오른쪽 위 프로필 → Settings</li>
+        <li>맨 아래 Developer settings → Personal access tokens → Fine-grained tokens</li>
+        <li>Generate new token → 이름(예: 켱카이브), 만료 기간 선택</li>
+        <li>Repository access: Only select repositories → kyeongchive/bhh</li>
+        <li>Permissions → Repository permissions → Contents: Read and write</li>
+        <li>Generate token → 나온 토큰을 복사해서 위 칸에 붙여넣기</li>
+      </ol>
+    </details>
+  </div>
+
+  <div id="main" hidden>
+    <div class="tabs"><button data-tab="vid" class="on">🎬 영상 링크</button><button data-tab="ph">📷 사진</button><button data-tab="list">🗂 올린 목록</button></div>
+
+    <div class="card" id="tab-vid">
+      <h2>영상 · 기사 링크 추가</h2>
+      <label for="vUrl">링크</label>
+      <input id="vUrl" placeholder="https://youtu.be/…">
+      <p class="hint">유튜브 링크를 넣으면 제목·채널·날짜를 자동으로 채워요. (제목에 날짜가 없으면 업로드일을 직접 넣어 주세요)</p>
+      <label for="vKind">종류</label>
+      <select id="vKind">
+        <option value="영상">공식영상 (소속사·제작사·방송사 채널)</option>
+        <option value="팬캠">팬캠</option>
+        <option value="깨알켱">깨알켱 (다른 사람 채널에 잠깐 나오는 영상)</option>
+        <option value="인터뷰">인터뷰</option>
+        <option value="기사">기사</option>
+      </select>
+      <div id="atBox" hidden>
+        <label for="vAt">등장 시점 (예: 11:38, 처음부터면 비워두기)</label>
+        <input id="vAt" placeholder="분:초">
+      </div>
+      <label for="vTitle">제목</label>
+      <input id="vTitle">
+      <div class="row">
+        <div><label for="vCh">채널 · 매체</label><input id="vCh"></div>
+        <div><label for="vDate">날짜</label><input id="vDate" type="date"></div>
+      </div>
+      <label for="vWork">작품</label>
+      <select id="vWork"></select>
+      <label class="chk"><input type="checkbox" id="vUpd" checked> 업데이트 소식에도 올리기 (최근 영상일 때만)</label>
+      <input id="vUpdT" style="margin-top:8px" placeholder="업데이트 소식 문구">
+      <button class="btn" id="vSave">저장하기</button>
+      <div class="msg" id="vMsg"></div>
+    </div>
+
+    <div class="card" id="tab-ph" hidden>
+      <h2>사진 추가</h2>
+      <label for="pFile">사진 파일</label>
+      <input id="pFile" type="file" accept="image/*">
+      <img class="prev" id="pPrev" alt="">
+      <p class="hint">팬이 찍은 사진은 올리지 않아요. 공식·제작사·배우 계정 사진만 올려 주세요.</p>
+      <label for="pWhere">앨범</label>
+      <select id="pWhere"></select>
+      <div id="evBox" hidden>
+        <label for="pEvT">행사 이름</label><input id="pEvT" placeholder="예: 뮤이어(MU:YEAR) 콘서트">
+        <div class="row">
+          <div><label for="pEvD">행사 날짜</label><input id="pEvD" type="date"></div>
+          <div><label for="pEvP">장소</label><input id="pEvP"></div>
+        </div>
+      </div>
+      <label for="pCr">출처 인스타 아이디 (예: 23_kimsungsoo, 없으면 비워두기)</label>
+      <input id="pCr" placeholder="@ 없이">
+      <label for="pPos">썸네일 위치 (선택 · 예: 50% 20%)</label>
+      <input id="pPos" placeholder="가로% 세로%">
+      <label class="chk"><input type="checkbox" id="pUpd" checked> 업데이트 소식에도 올리기</label>
+      <input id="pUpdT" style="margin-top:8px" placeholder="업데이트 소식 문구">
+      <button class="btn" id="pSave">올리기</button>
+      <div class="msg" id="pMsg"></div>
+    </div>
+
+    <div class="card" id="tab-list" hidden>
+      <h2>관리자 페이지로 올린 목록</h2>
+      <ul class="list" id="xList"></ul>
+      <p class="hint">삭제하면 사이트에서 빠져요. (사진 파일 자체는 저장소에 남아요)</p>
+    </div>
+
+    <button class="btn ghost" id="logout">연결 해제 (토큰 지우기)</button>
+  </div>
+</div>
+
+<script>
+const REPO="kyeongchive/bhh", BR="main", API="https://api.github.com/repos/"+REPO+"/contents/";
+const $=id=>document.getElementById(id);
+let TOK="", X={links:[],photos:[],upd:[]}, XSHA=null, WORKS=[], EVS=[], KNOWN="";
+try{ TOK=localStorage.getItem("kc_admin_tok")||""; }catch(e){}
+
+const b64enc=s=>{ const b=new TextEncoder().encode(s); let r=""; for(let i=0;i<b.length;i+=0x8000) r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(r); };
+const b64dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+const today=()=>{ const d=new Date(Date.now()+9*3600e3); return d.toISOString().slice(0,10); };
+const dots=s=>{ const d=s.split("-").map(Number); return `${d[1]}. ${d[2]}`; };
+const msg=(el,t,ok)=>{ el.textContent=t; el.className="msg "+(ok?"ok":"err"); };
+
+async function gh(path,opt={}){
+  const r=await fetch(API+path+(opt.method?"":(path.includes("?")?"&":"?")+"ref="+BR),{...opt,headers:{Authorization:"Bearer "+TOK,Accept:opt.raw?"application/vnd.github.raw":"application/vnd.github+json",...(opt.headers||{})}});
+  if(!r.ok){ const t=await r.text(); throw new Error(r.status+" "+t.slice(0,200)); }
+  return opt.raw?r.text():r.json();
+}
+async function loadAll(){
+  const html=await gh("index.html",{raw:true});
+  KNOWN=html;
+  WORKS=[...html.matchAll(/^ {4}"(\d{4}\|[^"]+)":\s*\{/gm)].map(m=>m[1]).sort((a,b)=>b.slice(0,4)-a.slice(0,4));
+  const evPart=(html.split("const EV_ALB=[")[1]||"").split("];")[0];
+  EVS=[...evPart.matchAll(/\{t:"([^"]+)",s:"(\d{4}-\d\d-\d\d)",pl:"([^"]*)"/g)].map(m=>({t:m[1],s:m[2],pl:m[3]}));
+  try{ const j=await gh("extra.js"); XSHA=j.sha; const txt=b64dec(j.content); X=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1)); }
+  catch(e){ if(!String(e.message).startsWith("404")) throw e; X={links:[],photos:[],upd:[]}; XSHA=null; }
+  X.links=X.links||[]; X.photos=X.photos||[]; X.upd=X.upd||[];
+  (X.photos||[]).forEach(p=>{ if(p.ev&&!EVS.some(e=>e.t===p.ev.t&&e.s===p.ev.s)) EVS.push(p.ev); });
+  fillSelects(); renderList();
+}
+function fillSelects(){
+  const wo=WORKS.map(k=>`<option value="${k}">${k.slice(0,4)} 〈${k.slice(5)}〉</option>`).join("");
+  $("vWork").innerHTML=`<option value="">작품 외 자료</option>`+wo;
+  $("pWhere").innerHTML=`<optgroup label="콘서트·행사">${EVS.map((e,i)=>`<option value="ev:${i}">${e.t} (${e.s})</option>`).join("")}<option value="ev:new">＋ 새 행사 만들기</option></optgroup><optgroup label="작품">${wo}</optgroup>`;
+  $("pWhere").dispatchEvent(new Event("change"));
+}
+async function saveX(note){
+  const txt="/* 관리자 페이지(admin.html)에서 추가한 자료 — 손으로 고칠 때는 JSON 형식을 지켜 주세요 */\nwindow.KC_EXTRA="+JSON.stringify(X,null,1)+";\n";
+  const body={message:"업데이트",content:b64enc(txt),branch:BR}; if(XSHA) body.sha=XSHA;
+  const j=await gh("extra.js",{method:"PUT",body:JSON.stringify(body)});
+  XSHA=j.content.sha;
+}
+
+/* 연결 */
+$("tok").value=TOK;
+$("tokSave").onclick=async()=>{ TOK=$("tok").value.trim(); if(!TOK) return msg($("tokMsg"),"토큰을 넣어 주세요.");
+  $("tokSave").disabled=true; msg($("tokMsg"),"연결 중…",true);
+  try{ await loadAll(); try{localStorage.setItem("kc_admin_tok",TOK);}catch(e){} msg($("tokMsg"),"연결됐어요 ✔",true); $("main").hidden=false; $("setup").hidden=true; }
+  catch(e){ msg($("tokMsg"),"연결하지 못했어요. 토큰과 권한(Contents: Read and write)을 확인해 주세요.\n"+e.message); }
+  $("tokSave").disabled=false; };
+$("logout").onclick=()=>{ try{localStorage.removeItem("kc_admin_tok");}catch(e){} location.reload(); };
+if(TOK) $("tokSave").click();
+
+/* 탭 */
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b)); ["vid","ph","list"].forEach(t=>$("tab-"+t).hidden=t!==b.dataset.tab); });
+
+/* 영상 */
+const ytId=u=>{ const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|live\/|embed\/)([\w-]{11})/); return m?m[1]:null; };
+const titleDate=t=>{ let m=t.match(/(20\d\d)[./-]?(\d\d)[./-]?(\d\d)/); if(m&&+m[2]<=12) return `${m[1]}-${m[2]}-${m[3]}`;
+  m=t.match(/(?<!\d)(\d\d)(0[1-9]|1[0-2])([0-3]\d)(?!\d)/); if(m) return `20${m[1]}-${m[2]}-${m[3]}`; return ""; };
+const updText=()=>{ const k=$("vKind").value, w=$("vWork").value, t=$("vTitle").value.trim();
+  const wt=w?`〈${w.slice(5)}〉 `:""; const kind={"영상":"영상","팬캠":"팬캠","깨알켱":"깨알켱 영상","인터뷰":"인터뷰","기사":"기사"}[k];
+  const d=$("vDate").value; return k==="팬캠"&&d?`${dots(d)} ${wt}팬캠 추가`:`${wt}${kind} 추가${t&&!wt?" — "+t.slice(0,30):""}`; };
+["vKind","vWork","vDate","vTitle"].forEach(id=>$(id).addEventListener("change",()=>{ $("vUpdT").value=updText(); $("atBox").hidden=$("vKind").value!=="깨알켱"; }));
+$("vUrl").addEventListener("change",async()=>{ const u=$("vUrl").value.trim(), id=ytId(u); if(!id) return;
+  if(KNOWN.includes(id)||X.links.some(l=>l.u.includes(id))) msg($("vMsg"),"⚠ 이미 켱카이브에 있는 영상이에요. 그래도 저장하면 하나 더 생겨요.");
+  else $("vMsg").textContent="";
+  let info=null;
+  for(const src of ["https://www.youtube.com/oembed?format=json&url=","https://noembed.com/embed?url="]){
+    try{ const r=await fetch(src+encodeURIComponent("https://www.youtube.com/watch?v="+id)); if(r.ok){ const j=await r.json(); if(j.title){ info=j; break; } } }catch(e){}
+  }
+  if(info){ $("vTitle").value=info.title; $("vCh").value=info.author_name||""; const d=titleDate(info.title); if(d) $("vDate").value=d; }
+  $("vUpdT").value=updText(); });
+$("vSave").onclick=async()=>{
+  const raw=$("vUrl").value.trim(), k=$("vKind").value, t=$("vTitle").value.trim(), d=$("vDate").value;
+  if(!raw||!t) return msg($("vMsg"),"링크와 제목은 꼭 넣어 주세요.");
+  if(!d) return msg($("vMsg"),"날짜를 넣어 주세요. (제목 날짜 → 없으면 업로드일)");
+  const id=ytId(raw); let u=raw, at="";
+  if(id){ u="https://youtu.be/"+id;
+    const a=$("vAt").value.trim(); if(k==="깨알켱"&&a){ const p=a.split(":").map(Number); const sec=p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+(p[1]||0); if(sec>0){ u=`https://www.youtube.com/watch?v=${id}&t=${sec}s`; at=a; } } }
+  const item={k,t,u,sd:d}; const ch=$("vCh").value.trim(); if(ch) item.ch=ch; if(at) item.at=at; const w=$("vWork").value; if(w) item.w=w;
+  $("vSave").disabled=true; msg($("vMsg"),"저장 중…",true);
+  try{ await loadAll(); X.links.unshift(item);
+    if($("vUpd").checked&&$("vUpdT").value.trim()) X.upd.unshift({d:today(),k:k==="기사"||k==="인터뷰"?"기사":"영상",t:$("vUpdT").value.trim(),u});
+    await saveX(); msg($("vMsg"),"저장됐어요 ✔ 1~2분 뒤 사이트에 반영돼요.",true);
+    ["vUrl","vTitle","vCh","vDate","vAt","vUpdT"].forEach(i=>$(i).value=""); renderList();
+  }catch(e){ msg($("vMsg"),"저장하지 못했어요.\n"+e.message); }
+  $("vSave").disabled=false; };
+
+/* 사진 */
+let pData=null;
+$("pWhere").addEventListener("change",()=>{ const v=$("pWhere").value; $("evBox").hidden=v!=="ev:new";
+  const lbl=v.startsWith("ev:")?(v==="ev:new"?($("pEvT").value||"콘서트·행사"):EVS[+v.slice(3)]?.t):`〈${v.slice(5)}〉`;
+  $("pUpdT").value=`${lbl||""} 사진 추가`; });
+$("pEvT").addEventListener("input",()=>$("pWhere").dispatchEvent(new Event("change")));
+$("pFile").addEventListener("change",()=>{ const f=$("pFile").files[0]; if(!f) return; const img=new Image();
+  img.onload=()=>{ const M=1600, sc=Math.min(1,M/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height); pData=c.toDataURL("image/jpeg",0.86); $("pPrev").src=pData; $("pPrev").style.display="block"; URL.revokeObjectURL(img.src); };
+  img.src=URL.createObjectURL(f); });
+$("pSave").onclick=async()=>{
+  if(!pData) return msg($("pMsg"),"사진을 골라 주세요.");
+  const v=$("pWhere").value; let ev=null, w="";
+  if(v==="ev:new"){ const t=$("pEvT").value.trim(), d=$("pEvD").value; if(!t||!d) return msg($("pMsg"),"새 행사 이름과 날짜를 넣어 주세요."); ev={t,s:d,pl:$("pEvP").value.trim()}; }
+  else if(v.startsWith("ev:")) ev=EVS[+v.slice(3)]; else w=v;
+  const now=new Date(Date.now()+9*3600e3).toISOString().replace(/\D/g,"").slice(0,14);
+  const g=`photos/u-${now}.jpg`;
+  $("pSave").disabled=true; msg($("pMsg"),"올리는 중…",true);
+  try{
+    await gh(g,{method:"PUT",body:JSON.stringify({message:"업데이트",content:pData.split(",")[1],branch:BR})});
+    await loadAll();
+    const item={g}; if(w) item.w=w; if(ev) item.ev=ev; const cr=$("pCr").value.trim().replace(/^@/,""); if(cr) item.cr=cr; const pos=$("pPos").value.trim(); if(pos) item.pos=pos;
+    X.photos.push(item);
+    if($("pUpd").checked&&$("pUpdT").value.trim()){ const u={d:today(),k:"사진",t:$("pUpdT").value.trim()}; if(w) u.ph=g; else u.alb="ev"; X.upd.unshift(u); }
+    await saveX(); msg($("pMsg"),"올렸어요 ✔ 1~2분 뒤 사이트에 반영돼요.",true);
+    pData=null; $("pFile").value=""; $("pPrev").style.display="none"; ["pCr","pPos","pEvT","pEvD","pEvP"].forEach(i=>$(i).value=""); fillSelects(); renderList();
+  }catch(e){ msg($("pMsg"),"올리지 못했어요.\n"+e.message); }
+  $("pSave").disabled=false; };
+
+/* 목록 */
+function renderList(){
+  const L=[...X.links.map((l,i)=>({tp:"l",i,tag:l.k,t:l.t,s:`${l.sd||""} · ${l.w?l.w.slice(5):"작품 외"}`})),
+           ...X.photos.map((p,i)=>({tp:"p",i,tag:"사진",t:p.g,s:p.w?p.w.slice(5):(p.ev?p.ev.t:"")})),
+           ...X.upd.map((u,i)=>({tp:"u",i,tag:"소식",t:u.t,s:u.d}))];
+  $("xList").innerHTML=L.length?L.map(x=>`<li><span class="tg">${x.tag}</span><span class="t">${x.t.replace(/</g,"&lt;")}<small>${x.s}</small></span><button data-del="${x.tp}:${x.i}">삭제</button></li>`).join(""):`<li><span class="t">아직 올린 자료가 없어요.</span></li>`;
+}
+$("xList").addEventListener("click",async e=>{ const b=e.target.closest("[data-del]"); if(!b) return; if(!confirm("사이트에서 뺄까요?")) return;
+  const [tp,i]=b.dataset.del.split(":"); b.disabled=true;
+  try{ await loadAll(); ({l:X.links,p:X.photos,u:X.upd})[tp].splice(+i,1); await saveX(); renderList(); }
+  catch(err){ alert("삭제하지 못했어요.\n"+err.message); b.disabled=false; } });
+</script>
+</body>
+</html>

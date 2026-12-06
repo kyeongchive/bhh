@@ -1102,6 +1102,7 @@
   </div>
 </div>
 
+<script src="extra.js"></script>
 <script>
   const WR={
     get(k,d){ try{ const v=localStorage.getItem("kc_"+k); return v?JSON.parse(v):d; }catch(e){ return d; } },
@@ -1664,6 +1665,12 @@
     {k:"영상",t:"[미공개] 백형훈, 조민규 | 1-2회 미공개 비하인드 대방출!",ch:"알바구함",dt:"2025. 3. 14",sd:"2025-03-14",u:"https://youtu.be/sS7rZV4UtYU"},
     {k:"깨알켱",t:"공연 시작 전, 배우들은 무엇을 할까? | 청사초롱 불 밝혀라 VLOG",ch:"이한수 컴퍼니",at:"12:21",dt:"2026. 11. 20",sd:"2026-11-20",u:"https://youtu.be/DZ5H2gIFnwM?t=741"}
   ];
+  /* 관리자 페이지(admin.html)에서 추가한 영상·사진 (extra.js) — 작품 자료 · 작품 외 자료에 합치기 */
+  const KX=window.KC_EXTRA||{};
+  (KX.links||[]).forEach(l=>{ const o={k:l.k,t:l.t,u:l.u}; if(l.ch) o.ch=l.ch; if(l.sd) o.sd=l.sd; if(l.at) o.at=l.at;
+    if(l.w&&details[l.w]){ (details[l.w].links=details[l.w].links||[]).unshift(o); }
+    else { if(l.sd){ const d=l.sd.split("-").map(Number); o.dt=`${d[0]}. ${d[1]}. ${d[2]}`; } extras.unshift(o); } });
+  (KX.photos||[]).forEach(p=>{ if(p.w&&details[p.w]) (details[p.w].gallery=details[p.w].gallery||[]).push(p.g); });
   /* 최신순 정렬: sd(날짜) 큰 것이 위, 날짜 없는 자료는 맨 아래 */
   const byNew = arr => arr.map((x,i)=>[x,i]).sort((a,b)=>((b[0].sd||"")+"").localeCompare((a[0].sd||"")+"") || b[1]-a[1]).map(p=>p[0]);
   /* 영상 썸네일: th(직접 넣은 이미지) → 없으면 관련 작품 사진을 어둡게 → 없으면 기본 무늬 */
@@ -1765,6 +1772,9 @@
   const EV_ALB=[
     {t:"뮤이어(MU:YEAR) 콘서트",s:"2026-11-30",pl:"이화여자대학교 삼성홀",ph:["photos/2026-muyear-1.jpg","photos/2026-muyear-2.jpg","photos/2026-muyear-3.jpg","photos/2026-muyear-4.jpg"]},
   ];
+  (KX.photos||[]).forEach(p=>{ if(p.cr) PCR[p.g]={s:pcrTxt(p.cr),l:pcrTxt(p.cr)}; if(p.pos) GPOS[p.g]=p.pos;
+    if(!(p.w&&details[p.w])&&p.ev){ let e=EV_ALB.find(x=>x.t===p.ev.t&&x.s===p.ev.s); if(!e){ e={t:p.ev.t,s:p.ev.s,pl:p.ev.pl||"",ph:[]}; EV_ALB.push(e); } e.ph.push(p.g); } });
+  EV_ALB.sort((a,b)=>b.s.localeCompare(a.s));
   let aAlbum=null, aEv=0, lbList=[], lbI=0;
   function albums(){ return works.map(w=>({w,ph:[w.img,...(detOf(w).gallery||[])].filter(Boolean)})).filter(a=>a.ph.length); }
   const sdFmt=l=>{ if(!l.sd) return ""; const [y,m,d]=l.sd.slice(0,10).split("-").map(n=>parseInt(n,10)); return l.ap?`${y}. ${m}.`:`${y}. ${m}. ${d}`; };
@@ -3869,6 +3879,7 @@
     {d:"2026-11-29",k:"영상",t:"깨알켱 · 동상이몽2 차지연 편 (〈명성황후〉 장면)",u:"https://youtu.be/EMHwa4e-vkQ?t=861"},
     {d:"2026-11-29",k:"기능",t:"연도별 타임라인에 콘서트·행사·방송 일정 표시"},
   ];
+  if(KX.upd&&KX.upd.length){ UPD.unshift(...KX.upd); UPD.sort((a,b)=>b.d.localeCompare(a.d)); }
   const UK={"일정":"#e4c58c","영상":"#e7837d","기사":"#9dbbee","사진":"#d88aa8","기능":"#7fc4b8"};
   const wImgOf=w=>{ const x=w&&works.find(v=>v.y+"|"+v.t===w); return x&&x.img?x:null; };
   function renderToday(list,key){
