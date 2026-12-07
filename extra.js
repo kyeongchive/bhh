@@ -3,6 +3,14 @@ window.KC_EXTRA={
  "links": [
   {
    "k": "영상",
+   "t": "백형훈 뮤지컬 '최후진술' 중 '브루노' live",
+   "u": "https://youtu.be/SXjAtLF1-Ts",
+   "sd": "2019-07-22",
+   "ch": "뮤지컬토크(Musical talk)",
+   "w": "2019|최후진술"
+  },
+  {
+   "k": "영상",
    "t": "💌 눈부신 배우들이 보내온 러브레터~ㅣ 문날Q 뮤지컬 '팬레터'편 ㅣ 문화가 있는 날",
    "u": "https://youtu.be/5idbcNkoti0",
    "sd": "2021-12-20",
