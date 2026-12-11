@@ -166,10 +166,13 @@ async function loadAll(){
   fillSelects(); renderList();
 }
 function fillSelects(){
+  const keepV=$("vWork").value, keepP=$("pWhere").value;
   const wo=WORKS.map(k=>`<option value="${k}">${k.slice(0,4)} 〈${k.slice(5)}〉</option>`).join("");
   $("vWork").innerHTML=`<option value="">작품 외 자료</option>`+wo;
   $("pWhere").innerHTML=`<optgroup label="콘서트·행사">${EVS.map((e,i)=>`<option value="ev:${i}">${e.t} (${e.s})</option>`).join("")}<option value="ev:new">＋ 새 행사 만들기</option></optgroup><optgroup label="작품">${wo}</optgroup>`;
-  $("pWhere").dispatchEvent(new Event("change"));
+  if(keepV&&[...$("vWork").options].some(o=>o.value===keepV)) $("vWork").value=keepV;
+  if(keepP&&[...$("pWhere").options].some(o=>o.value===keepP)){ $("pWhere").value=keepP; $("evBox").hidden=keepP!=="ev:new"; }
+  else $("pWhere").dispatchEvent(new Event("change"));
 }
 async function saveX(note){
   const txt="/* 관리자 페이지(admin.html)에서 추가한 자료 — 손으로 고칠 때는 JSON 형식을 지켜 주세요 */\nwindow.KC_EXTRA="+JSON.stringify(X,null,1)+";\n";
@@ -216,9 +219,10 @@ $("vSave").onclick=async()=>{
   if(id){ u="https://youtu.be/"+id;
     const a=$("vAt").value.trim(); if(k==="깨알켱"&&a){ const p=a.split(":").map(Number); const sec=p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+(p[1]||0); if(sec>0){ u=`https://www.youtube.com/watch?v=${id}&t=${sec}s`; at=a; } } }
   const item={k,t,u,sd:d}; const ch=$("vCh").value.trim(); if(ch) item.ch=ch; if(at) item.at=at; const w=$("vWork").value; if(w) item.w=w;
+  const vUpdOn=$("vUpd").checked, vUpdT=$("vUpdT").value.trim();
   $("vSave").disabled=true; msg($("vMsg"),"저장 중…",true);
   try{ await loadAll(); X.links.unshift(item);
-    if($("vUpd").checked&&$("vUpdT").value.trim()) X.upd.unshift({d:today(),k:k==="기사"||k==="인터뷰"?"기사":"영상",t:$("vUpdT").value.trim(),u});
+    if(vUpdOn&&vUpdT) X.upd.unshift({d:today(),k:k==="기사"||k==="인터뷰"?"기사":"영상",t:vUpdT,u});
     await saveX(); msg($("vMsg"),"저장됐어요 ✔ 1~2분 뒤 사이트에 반영돼요.",true);
     ["vUrl","vTitle","vCh","vDate","vAt","vUpdT"].forEach(i=>$(i).value=""); renderList();
   }catch(e){ msg($("vMsg"),"저장하지 못했어요.\n"+e.message); }
@@ -241,13 +245,14 @@ $("pSave").onclick=async()=>{
   else if(v.startsWith("ev:")) ev=EVS[+v.slice(3)]; else w=v;
   const now=new Date(Date.now()+9*3600e3).toISOString().replace(/\D/g,"").slice(0,14);
   const g=`photos/u-${now}.jpg`;
+  const updOn=$("pUpd").checked, updT=$("pUpdT").value.trim();
   $("pSave").disabled=true; msg($("pMsg"),"올리는 중…",true);
   try{
     await gh(g,{method:"PUT",body:JSON.stringify({message:"업데이트",content:pData.split(",")[1],branch:BR})});
     await loadAll();
     const item={g}; if(w) item.w=w; if(ev) item.ev=ev; const cr=$("pCr").value.trim().replace(/^@/,""); if(cr) item.cr=cr; const pos=$("pPos").value.trim(); if(pos) item.pos=pos;
     X.photos.push(item);
-    if($("pUpd").checked&&$("pUpdT").value.trim()){ const u={d:today(),k:"사진",t:$("pUpdT").value.trim()}; if(w) u.ph=g; else u.alb="ev"; X.upd.unshift(u); }
+    if(updOn&&updT){ const u={d:today(),k:"사진",t:updT}; if(w) u.ph=g; else u.alb="ev"; X.upd.unshift(u); }
     await saveX(); msg($("pMsg"),"올렸어요 ✔ 1~2분 뒤 사이트에 반영돼요.",true);
     pData=null; $("pFile").value=""; $("pPrev").style.display="none"; ["pCr","pPos","pEvT","pEvD","pEvP"].forEach(i=>$(i).value=""); fillSelects(); renderList();
   }catch(e){ msg($("pMsg"),"올리지 못했어요.\n"+e.message); }
