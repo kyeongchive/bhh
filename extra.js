@@ -3,6 +3,14 @@ window.KC_EXTRA={
  "links": [
   {
    "k": "영상",
+   "t": "뮤지컬 쉐도우 프로필 촬영 현장 BEHIND  📸",
+   "u": "https://youtu.be/YmqK1wiyqMc",
+   "sd": "2026-12-11",
+   "ch": "블루스테이지 BLUESTAGE",
+   "w": "2027|쉐도우"
+  },
+  {
+   "k": "영상",
    "t": "백형훈 뮤지컬 '최후진술' 중 '브루노' live",
    "u": "https://youtu.be/SXjAtLF1-Ts",
    "sd": "2019-07-22",
@@ -38,6 +46,12 @@ window.KC_EXTRA={
   }
  ],
  "upd": [
+  {
+   "d": "2026-12-11",
+   "k": "영상",
+   "t": "〈쉐도우〉 영상 추가",
+   "u": "https://youtu.be/YmqK1wiyqMc"
+  },
   {
    "d": "2026-12-10",
    "k": "사진",
