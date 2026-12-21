@@ -92,9 +92,24 @@ window.KC_EXTRA={
    "g": "photos/u-20261221183309.jpg",
    "w": "2026|두 도시 이야기",
    "cr": "yanghyungmo_sportsdonga"
+  },
+  {
+   "g": "photos/u-20261221222925.jpg",
+   "ev": {
+    "t": "서초금요음악회 〈Christmas in Seocho〉",
+    "s": "2026-12-19",
+    "pl": "서초문화예술회관 아트홀"
+   },
+   "cr": "michaelkleeofficial"
   }
  ],
  "upd": [
+  {
+   "d": "2026-12-21",
+   "k": "사진",
+   "t": "서초금요음악회 〈Christmas in Seocho〉 사진 추가",
+   "alb": "ev"
+  },
   {
    "d": "2026-12-21",
    "k": "사진",
