@@ -104,11 +104,16 @@
     <div class="card" id="tab-ph" hidden>
       <h2>사진 추가</h2>
       <label for="pFile">사진 파일</label>
-      <input id="pFile" type="file" accept="image/*">
+      <input id="pFile" type="file" accept="image/*" multiple>
+      <p class="hint" id="pCnt" hidden></p>
       <img class="prev" id="pPrev" alt="">
       <p class="hint">팬이 찍은 사진은 올리지 않아요. 공식·제작사·배우 계정 사진만 올려 주세요.</p>
       <label for="pWhere">앨범</label>
       <select id="pWhere"></select>
+      <div id="stBox" hidden>
+        <label for="pStD">스토리 올라온 날짜</label><input id="pStD" type="date">
+        <p class="hint">인스타 스토리는 여러 장을 한 번에 골라 올릴 수 있어요.</p>
+      </div>
       <div id="evBox" hidden>
         <label for="pEvT">행사 이름</label><input id="pEvT" placeholder="예: 뮤이어(MU:YEAR) 콘서트">
         <div class="row">
@@ -169,9 +174,9 @@ function fillSelects(){
   const keepV=$("vWork").value, keepP=$("pWhere").value;
   const wo=WORKS.map(k=>`<option value="${k}">${k.slice(0,4)} 〈${k.slice(5)}〉</option>`).join("");
   $("vWork").innerHTML=`<option value="">작품 외 자료</option>`+wo;
-  $("pWhere").innerHTML=`<optgroup label="콘서트·행사">${EVS.map((e,i)=>`<option value="ev:${i}">${e.t} (${e.s})</option>`).join("")}<option value="ev:new">＋ 새 행사 만들기</option></optgroup><optgroup label="작품">${wo}</optgroup>`;
+  $("pWhere").innerHTML=`<optgroup label="콘서트·행사">${EVS.map((e,i)=>`<option value="ev:${i}">${e.t} (${e.s})</option>`).join("")}<option value="ev:new">＋ 새 행사 만들기</option></optgroup><optgroup label="작품">${wo}</optgroup><optgroup label="인스타 스토리"><option value="st">인스타 스토리 (배우님 계정)</option></optgroup>`;
   if(keepV&&[...$("vWork").options].some(o=>o.value===keepV)) $("vWork").value=keepV;
-  if(keepP&&[...$("pWhere").options].some(o=>o.value===keepP)){ $("pWhere").value=keepP; $("evBox").hidden=keepP!=="ev:new"; }
+  if(keepP&&[...$("pWhere").options].some(o=>o.value===keepP)){ $("pWhere").value=keepP; $("evBox").hidden=keepP!=="ev:new"; $("stBox").hidden=keepP!=="st"; }
   else $("pWhere").dispatchEvent(new Event("change"));
 }
 async function saveX(note){
@@ -230,17 +235,37 @@ $("vSave").onclick=async()=>{
 
 /* 사진 */
 let pData=null;
-$("pWhere").addEventListener("change",()=>{ const v=$("pWhere").value; $("evBox").hidden=v!=="ev:new";
+$("pWhere").addEventListener("change",()=>{ const v=$("pWhere").value; $("evBox").hidden=v!=="ev:new"; $("stBox").hidden=v!=="st";
+  if(v==="st"){ if(!$("pStD").value) $("pStD").value=today(); $("pUpdT").value="인스타 스토리 사진 추가"; return; }
   const lbl=v.startsWith("ev:")?(v==="ev:new"?($("pEvT").value||"콘서트·행사"):EVS[+v.slice(3)]?.t):`〈${v.slice(5)}〉`;
   $("pUpdT").value=`${lbl||""} 사진 추가`; });
 $("pEvT").addEventListener("input",()=>$("pWhere").dispatchEvent(new Event("change")));
-$("pFile").addEventListener("change",()=>{ const f=$("pFile").files[0]; if(!f) return; const img=new Image();
+const shrink=f=>new Promise((ok,no)=>{ const img=new Image();
   img.onload=()=>{ const M=1600, sc=Math.min(1,M/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height); pData=c.toDataURL("image/jpeg",0.86); $("pPrev").src=pData; $("pPrev").style.display="block"; URL.revokeObjectURL(img.src); };
-  img.src=URL.createObjectURL(f); });
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(img.src); ok(c.toDataURL("image/jpeg",0.86)); };
+  img.onerror=no; img.src=URL.createObjectURL(f); });
+let pList=[];
+$("pFile").addEventListener("change",async()=>{ const fs=[...$("pFile").files]; if(!fs.length) return;
+  pList=[]; for(const f of fs) pList.push(await shrink(f)); pData=pList[0]; $("pPrev").src=pData; $("pPrev").style.display="block";
+  $("pCnt").hidden=pList.length<2; $("pCnt").textContent=`${pList.length}장을 골랐어요. 미리보기는 첫 장만 보여요.`; });
 $("pSave").onclick=async()=>{
   if(!pData) return msg($("pMsg"),"사진을 골라 주세요.");
   const v=$("pWhere").value; let ev=null, w="";
+  if(v!=="st"&&pList.length>1) return msg($("pMsg"),"여러 장은 인스타 스토리 앨범에서만 한 번에 올릴 수 있어요. 한 장만 골라 주세요.");
+  if(v==="st"){ const sd=$("pStD").value; if(!sd) return msg($("pMsg"),"스토리 날짜를 넣어 주세요.");
+    const updOn=$("pUpd").checked, updT=$("pUpdT").value.trim();
+    $("pSave").disabled=true; msg($("pMsg"),"올리는 중…",true);
+    try{
+      const base=new Date(Date.now()+9*3600e3).toISOString().replace(/\D/g,"").slice(0,14), gs=[];
+      for(let i=0;i<pList.length;i++){ const g=`photos/st-${base}-${i+1}.jpg`; msg($("pMsg"),`올리는 중… (${i+1}/${pList.length})`,true);
+        await gh(g,{method:"PUT",body:JSON.stringify({message:"업데이트",content:pList[i].split(",")[1],branch:BR})}); gs.push(g); }
+      await loadAll();
+      gs.forEach(g=>{ const it={g,st:sd}; const pos=$("pPos").value.trim(); if(pos) it.pos=pos; X.photos.push(it); });
+      if(updOn&&updT) X.upd.unshift({d:today(),k:"사진",t:updT,alb:"st"});
+      await saveX(); msg($("pMsg"),`${gs.length}장 올렸어요 ✔ 1~2분 뒤 사이트에 반영돼요.`,true);
+      pData=null; pList=[]; $("pFile").value=""; $("pPrev").style.display="none"; $("pCnt").hidden=true; ["pPos"].forEach(i=>$(i).value=""); fillSelects(); renderList();
+    }catch(e){ msg($("pMsg"),"올리지 못했어요.\n"+e.message); }
+    $("pSave").disabled=false; return; }
   if(v==="ev:new"){ const t=$("pEvT").value.trim(), d=$("pEvD").value; if(!t||!d) return msg($("pMsg"),"새 행사 이름과 날짜를 넣어 주세요."); ev={t,s:d,pl:$("pEvP").value.trim()}; }
   else if(v.startsWith("ev:")) ev=EVS[+v.slice(3)]; else w=v;
   const now=new Date(Date.now()+9*3600e3).toISOString().replace(/\D/g,"").slice(0,14);
@@ -261,7 +286,7 @@ $("pSave").onclick=async()=>{
 /* 목록 */
 function renderList(){
   const L=[...X.links.map((l,i)=>({tp:"l",i,tag:l.k,t:l.t,s:`${l.sd||""} · ${l.w?l.w.slice(5):"작품 외"}`})),
-           ...X.photos.map((p,i)=>({tp:"p",i,tag:"사진",t:p.g,s:p.w?p.w.slice(5):(p.ev?p.ev.t:"")})),
+           ...X.photos.map((p,i)=>({tp:"p",i,tag:"사진",t:p.g,s:p.st?"인스타 스토리 "+p.st:p.w?p.w.slice(5):(p.ev?p.ev.t:"")})),
            ...X.upd.map((u,i)=>({tp:"u",i,tag:"소식",t:u.t,s:u.d}))];
   $("xList").innerHTML=L.length?L.map(x=>`<li><span class="tg">${x.tag}</span><span class="t">${x.t.replace(/</g,"&lt;")}<small>${x.s}</small></span><button data-del="${x.tp}:${x.i}">삭제</button></li>`).join(""):`<li><span class="t">아직 올린 자료가 없어요.</span></li>`;
 }
