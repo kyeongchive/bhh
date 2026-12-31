@@ -4434,10 +4434,10 @@
   const dayPart=e=>e.tm?(e.tm<"17:00"?"낮공":"밤공"):"";
 
   const SC={
-    open(c,t,D){ bgGlow(c,.42); const [a,o]=up(t,0); tx(c,`${D.Y} Wrapped`,CW/2,800+o,`italic 500 66px ${F.latin}`,GOLD,"center",a);
-      const [a2,o2]=up(t,.1); tx(c,D.multi?`${D.Ys.length}년간의 백형훈`:"올해의 백형훈",CW/2,950+o2,`120px ${F.name}`,INK,"center",a2);
-      const nick=(document.getElementById("wrNick").value||"켱러버").trim(); const [a3,o3]=up(t,.2); c.save(); c.font=`400 40px ${F.sans}`; const w1=c.measureText(nick).width, w2=c.measureText(" 님의 관극 정산").width; c.restore();
-      tx(c,nick,CW/2-(w1+w2)/2,1050+o3,`400 40px ${F.sans}`,GOLD,"left",a3); tx(c," 님의 관극 정산",CW/2-(w1+w2)/2+w1,1050+o3,`400 40px ${F.sans}`,INK,"left",a3);
+    open(c,t,D){ bgGlow(c,.42);
+      const nick=(document.getElementById("wrNick").value||"켱덕").trim(); const [a,o]=up(t,0); c.save(); const nf=fit(c,nick+"의",CW-200,56,F.sans,"400"); c.font=nf; const w1=c.measureText(nick).width, w2=c.measureText("의").width; c.restore();
+      tx(c,nick,CW/2-(w1+w2)/2,830+o,nf,GOLD,"left",a); tx(c,"의",CW/2-(w1+w2)/2+w1,830+o,nf,INK,"left",a);
+      const ttl=`${D.Y} 백형훈 ${D.multi?"결산":"연말정산"}`; const [a2,o2]=up(t,.1); tx(c,ttl,CW/2,970+o2,fit(c,ttl,CW-120,110,F.name),INK,"center",a2);
       const [a4,o4]=up(t,.3); c.save(); c.globalAlpha=a4; c.strokeStyle="rgba(201,164,106,.4)"; c.lineWidth=2; c.beginPath(); c.moveTo(CW/2-260,1110+o4); c.lineTo(CW/2+260,1110+o4); c.stroke(); c.restore();
       const now=D.end===ds(t0()), ed=`${D.end.slice(5,7)*1}. ${D.end.slice(8)*1}`; tx(c,D.multi?`${D.y0}. 1. 1 – ${D.end.slice(0,4)}. ${ed}${now?" 기준":""}`:`${D.Y}. 1. 1 – ${ed}${now?" 기준":""}`,CW/2,1180+o4,`500 ${D.multi?40:48}px ${F.latin}`,MUTE,"center",a4); },
     total(c,t,D){ posterWall(c,D,t); kicker(c,`${D.yl} 함께한 무대`,1420,t); big(c,D.all.length,"회",1720,t);
@@ -4477,7 +4477,7 @@
       const y=Math.max(120,(H-h)/2)-(1-seg(t,0,ov?.25:.45))*(h+300), so=ov*seg(t,.35,.82);
       c.save(); c.shadowColor="rgba(0,0,0,.6)"; c.shadowBlur=60; c.shadowOffsetY=30; c.fillStyle="#f3ece0"; c.beginPath(); c.moveTo(x,y); c.lineTo(x+w,y); c.lineTo(x+w,y+h); for(let k=w;k>0;k-=40){ c.arc(x+k-20,y+h,20,0,Math.PI,false);} c.lineTo(x,y); c.fill(); c.restore();
       const ink="#2a2420", sub="#7a6f64", dash=yy=>{ c.save(); c.strokeStyle="#a69a8c"; c.setLineDash([10,8]); c.lineWidth=3; c.beginPath(); c.moveTo(x+50,yy); c.lineTo(x+w-50,yy); c.stroke(); c.restore(); };
-      tx(c,"켱수증",CW/2,y+120,`92px ${F.name}`,ink,"center"); tx(c,`${(document.getElementById("wrNick").value||"켱러버").trim()} · ${D.Y}`,CW/2,y+175,`400 28px ${F.sans}`,sub,"center"); dash(y+220);
+      tx(c,"켱수증",CW/2,y+120,`92px ${F.name}`,ink,"center"); tx(c,`${(document.getElementById("wrNick").value||"켱덕").trim()} · ${D.Y}`,CW/2,y+175,`400 28px ${F.sans}`,sub,"center"); dash(y+220);
       const top=y+224, bot=y+250+Rv-2, vis=Math.max(1,Math.floor(Rv/62));
       c.save(); c.beginPath(); c.rect(x,top,w,bot-top); c.clip();
       rows.forEach((r,i)=>{ const yy=y+290+i*62-so; if(yy<top-40||yy>bot+60) return; const a=ov?(i<vis?seg(t,.18+i*(.16/vis),.26+i*(.16/vis)):1):seg(t,.35+i*Math.min(.05,.5/n),.5+i*Math.min(.05,.5/n)); tx(c,r[0],x+50,yy,fit(c,r[0],w-300,32,F.sans,"400"),"#3a322b","left",a); tx(c,"₩"+wn(r[1]),x+w-50,yy,`500 34px ${F.latin}`,ink,"right",a); });
