@@ -4437,7 +4437,7 @@
     open(c,t,D){ bgGlow(c,.42);
       const nick=(document.getElementById("wrNick").value||"켱덕").trim(); const [a,o]=up(t,0); c.save(); const nf=fit(c,nick+"의",CW-200,56,F.sans,"400"); c.font=nf; const w1=c.measureText(nick).width, w2=c.measureText("의").width; c.restore();
       tx(c,nick,CW/2-(w1+w2)/2,830+o,nf,GOLD,"left",a); tx(c,"의",CW/2-(w1+w2)/2+w1,830+o,nf,INK,"left",a);
-      const ttl=`${D.Y} 백형훈 ${D.multi?"결산":"연말정산"}`; const [a2,o2]=up(t,.1); tx(c,ttl,CW/2,970+o2,fit(c,ttl,CW-120,110,F.name),INK,"center",a2);
+      const ttl=`${D.Y} 백형훈 연말정산`; const [a2,o2]=up(t,.1); tx(c,ttl,CW/2,970+o2,fit(c,ttl,CW-120,110,F.name),INK,"center",a2);
       const [a4,o4]=up(t,.3); c.save(); c.globalAlpha=a4; c.strokeStyle="rgba(201,164,106,.4)"; c.lineWidth=2; c.beginPath(); c.moveTo(CW/2-260,1110+o4); c.lineTo(CW/2+260,1110+o4); c.stroke(); c.restore();
       const now=D.end===ds(t0()), ed=`${D.end.slice(5,7)*1}. ${D.end.slice(8)*1}`; tx(c,D.multi?`${D.y0}. 1. 1 – ${D.end.slice(0,4)}. ${ed}${now?" 기준":""}`:`${D.Y}. 1. 1 – ${ed}${now?" 기준":""}`,CW/2,1180+o4,`500 ${D.multi?40:48}px ${F.latin}`,MUTE,"center",a4); },
     total(c,t,D){ posterWall(c,D,t); kicker(c,`${D.yl} 함께한 무대`,1420,t); big(c,D.all.length,"회",1720,t);
