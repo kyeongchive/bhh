@@ -4510,7 +4510,7 @@
   function wrScenes(D){ return WR_SC.map(x=>x[0]).filter(id=>{ if(id!=="open"&&wrOff[id]) return false; if(id==="open") return true; if(!D.perf.length) return id==="offstage"||id==="total"?D.off.length>0:id==="type"?false:(id==="money"&&D.total>0)||(id==="hours"&&D.min>0);
       return ({posters:D.posters.length>0,hours:D.min>0,top:!!D.top,rank:D.rank.length>1,theater:D.theaters.length>0,special:Object.values(D.special).some(Boolean),offstage:D.off.length>0,money:D.total>0})[id]??true; }); }
   function wrFrame(c,id,t,D,i,n,p){ if(D) D._p=p; c.save(); SC[id](c,t,D); c.restore();
-    const lg=wImg["photos/logo2.png"]; if(lg&&lg.naturalWidth){ const w=190,h=w*lg.naturalHeight/lg.naturalWidth; c.globalAlpha=.85; c.drawImage(lg,CW-w-36,CH-h-36,w,h); c.globalAlpha=1; }
+    const lg=wImg["photos/logo2.png"]; if(lg&&lg.naturalWidth){ const w=130,h=w*lg.naturalHeight/lg.naturalWidth; c.globalAlpha=.85; c.drawImage(lg,CW-w-30,CH-h-30,w,h); c.globalAlpha=1; }
     if(n>1){ const g=10, bw=(CW-72-g*(n-1))/n; for(let k=0;k<n;k++){ c.fillStyle="rgba(255,255,255,.22)"; rr(c,36+k*(bw+g),36,bw,7,4); c.fill(); const f=k<i?1:k>i?0:p; if(f){ c.fillStyle="#efe7dc"; rr(c,36+k*(bw+g),36,bw*f,7,4); c.fill(); } } } }
 
   /* ---------- 플레이어 ---------- */
@@ -4528,7 +4528,7 @@
   document.getElementById("wrPlay").onclick=wrPlay;
   document.getElementById("wrShot").onclick=()=>{ cancelAnimationFrame(wrRaf); wrDone=true; wrDraw(1);
     const id=wrSeq[wrIdx], oc=document.createElement("canvas"); oc.width=CW; oc.height=id==="money"?Math.max(CH,moneyH(wrD)+240):CH; const o=oc.getContext("2d");
-    o.save(); SC[id](o,1,wrD); o.restore(); const lg=wImg["photos/logo2.png"]; if(lg&&lg.naturalWidth){ const w=190,h=w*lg.naturalHeight/lg.naturalWidth; o.globalAlpha=.85; o.drawImage(lg,CW-w-36,oc.height-h-36,w,h); o.globalAlpha=1; }
+    o.save(); SC[id](o,1,wrD); o.restore(); const lg=wImg["photos/logo2.png"]; if(lg&&lg.naturalWidth){ const w=130,h=w*lg.naturalHeight/lg.naturalWidth; o.globalAlpha=.85; o.drawImage(lg,CW-w-30,oc.height-h-30,w,h); o.globalAlpha=1; }
     oc.toBlob(b=>wrDown(b,`kyeongchive-${wrLab(wrYs)}-${id==="money"?"켱수증":wrIdx+1}.png`),"image/png"); };
   function wrDown(b,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
   let wrRec=null, wrChunks=[];
