@@ -668,6 +668,13 @@
   .wr-btn{flex:1;min-width:110px;background:none;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:10px 0;font:inherit;font-size:13px;cursor:pointer}
   .wr-btn.fill{background:var(--gold);color:#17130f;font-weight:600}
   .wr-btn:disabled{opacity:.45;cursor:default}
+  .wr-bg{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .wr-bg img{width:54px;height:72px;object-fit:cover;border-radius:6px;flex:none}
+  .wr-bg .mu{font-size:13px;color:var(--mute);flex:1}
+  .wr-bg .wr-btn{flex:none;min-width:0;padding:8px 16px}
+  .wr-bgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;max-height:360px;overflow:auto;margin-top:12px}
+  .wr-bgg img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent;display:block}
+  .wr-bgg img.on{border-color:var(--gold)}
   .wr-box{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px;background:rgba(255,255,255,.015)}
   .wr-box h3{font-family:var(--serif);font-size:17px;margin-bottom:4px}
   .wr-box .hint{font-size:12.5px;color:var(--mute);margin-bottom:12px;line-height:1.6}
@@ -948,6 +955,12 @@
           <div id="wrScenes"></div>
         </div>
         <div class="wr-box">
+          <h3>'백형훈과 보낸 시간' 배경 사진</h3>
+          <p class="hint">켱카이브에 올라온 사진 중에서 고를 수 있어요. 고르지 않으면 가장 최근에 본 작품 사진이 나와요.</p>
+          <div class="wr-bg" id="wrBgCur"></div>
+          <div class="wr-bgg" id="wrBgGrid" hidden></div>
+        </div>
+        <div class="wr-box">
           <h3>백업</h3>
           <p class="hint">브라우저를 바꾸거나 기록이 지워질 때를 대비해 백업 코드를 복사하거나 백업 파일로 저장해 두세요. 코드가 너무 길어 붙여 넣기가 안 되면 파일을 써 주세요.</p>
           <div class="wr-bk"><button id="wrExport">백업 코드 복사</button><button id="wrImport">백업 코드 불러오기</button></div>
@@ -1114,6 +1127,7 @@
   let seen=migSeen(WR.get("seen",{}));  /* key → {p:가격} */
   try{ localStorage.setItem("kc_seen",JSON.stringify(seen)); }catch(e){}
   let wrOff=WR.get("off",{});           /* 꺼둔 장면 */
+  let wrBg=WR.get("hrbg",null);          /* 함께한 시간 배경 사진 {g,pos} */
   const evKey=ev=>ev.s+"|"+(ev.tm||"")+"|"+ev.t;
   const isRec=ev=>ev.k==="방송"&&/녹화/.test(ev.note||""); /* 방송 녹화(방청) */
   const markable=ev=>!ev.e && !ev.cx && (ev.k==="공연"||ev.k==="행사"||isRec(ev));
@@ -4342,7 +4356,7 @@
   /* 러닝타임(분, 인터미션 포함). 값이 없는 작품·행사는 '함께한 시간'에서 빠져요 */
   const RT_W={ /* "작품@연도"는 같은 작품의 해당 연도 공연만 */"2016|트레이스 유":100,"2014|쓰릴 미":100,"2015|쓰루 더 도어":140,"2015|엘리자벳":170,"2015|씨왓아이워너씨":150,"2016|씨왓아이워너씨":130,"2015|넥스트 투 노멀":140,"2017|미드나잇":100,"2016|아들":100,"2010|화랑":100,"2011|화랑":100,"2014|여신님이 보고 계셔":120,"2020|작은 아씨들":130,"2017|록키호러쇼":130,"2017|나폴레옹":170,"2017|서른 즈음에":150,"2017|에드거 앨런 포":160,"2018|바람과 함께 사라지다":165,"2018|록키호러쇼":130,"2018|팬텀":185,"2019|최후진술":100,"2019|테레즈 라캥":110,"2019|Everybody Wants Him Dead":100,"2019|랭보":120,"2019|팬레터":145,"2020|미드나잇 : 앤틀러스":100,"2020|최후진술":100,"2020|고스트":165,"2025|킹키부츠":155,"2026|신과 함께_저승편":165,"2026|곤 투모로우 (10주년)":150,"2026|두 도시 이야기":170,"2025|명성황후 (30주년)":165,"2021|드라큘라":165,"2021|마마, 돈 크라이":100,"2021|더데빌":110,"2021|팬레터":160,"2022|킹아더":150,"2022|지저스 크라이스트 수퍼스타":135,"2023|HOPE: 읽히지 않은 책과 읽히지 않은 인생":110,"2023|곤 투모로우 - 삼일천하 1884":150,"2023|렌트":160,"2024|노트르담 드 파리":150,"2024|살리에르":150,"2024|지저스 크라이스트 수퍼스타":135};
   const RT_D={"2018-05-02":150,"2015-07-13":130,"2016-09-03":105,"2017-03-15":120,"2018-09-26":90,"2019-03-23":120,"2018-12-23":120,"2017-02-05":90,"2014-10-17":90,"2014-05-26":150,"2014-08-23":100,"2014-08-24":100,"2014-08-25":100,"2019-06-22":120,"2019-08-26":110,"2019-03-04":90,"2017-12-29":120,"2017-02-19":90,"2018-06-06":90,"2018-03-03":120,"2017-12-22":120,"2017-07-28":120,"2017-07-29":120,"2017-07-30":120,"2021-05-29":150,"2021-06-03":150,"2021-06-06":150,"2021-06-27":180,"2021-07-29":120,"2021-08-07":150,"2021-08-08":150,"2021-09-04":150,"2021-10-02":180,"2021-10-03":180,"2021-10-31":135,"2021-12-25":130,"2021-12-26":130,"2022-04-23":80,"2022-08-07":100,"2022-08-27":90,"2022-09-24":120,"2022-10-22":60,"2022-12-04":120,"2022-12-06":100,"2022-12-21":100,"2022-12-24":120,"2023-01-02":100,"2023-01-16":150,"2023-02-09":120,"2023-05-07":120,"2023-05-10":120,"2023-05-13":150,"2023-10-12":90,"2023-10-30":90,"2024-05-12":400,"2024-09-01":100,"2024-11-13":20,"2024-12-07":110,"2024-12-15":180,"2025-02-15":100,"2025-03-30":30,"2025-05-15":70,"2025-05-20":120,"2025-05-21":120,"2025-09-06":100,"2025-09-21":120,"2025-09-27":60,"2025-11-15":100,"2025-12-25":120,"2025-12-27":180,"2025-12-31":120,"2026-04-15":100,"2026-05-19":120,"2026-05-20":120,"2026-05-27":70,"2026-11-15":100,"2026-11-30":100,"2026-12-16":90,"2026-12-19":110,"2027-01-04":100};
-  const WR_SC=[["open","오프닝","닉네임 · 정산 기간",1],["total","총 회차","올해 함께한 무대"],["hours","함께한 시간","러닝타임 × 회차"],["top","가장 많이 만난 작품",""],["rank","최다 관극 랭킹",""],["firstlast","첫 만남 · 마지막 만남",""],["theater","가장 많이 간 극장",""],["month","가장 바빴던 달","월별 그래프 · 낮공/밤공"],["money","켱수증","회차별 티켓값"]];
+  const WR_SC=[["open","오프닝","닉네임 · 정산 기간",1],["total","총 회차","올해 함께한 무대"],["hours","함께한 시간","러닝타임 × 회차"],["top","가장 많이 만난 작품",""],["rank","최다 관극 랭킹",""],["firstlast","첫 만남 · 마지막 만남",""],["theater","가장 많이 간 극장","행사장 포함"],["month","가장 바빴던 달","월별 그래프 · 낮공/밤공"],["money","켱수증","회차별 티켓값"]];
   let wrYs=[Math.max(2021,t0().getFullYear())];
   const wrLab=Ys=>{ const y=[...Ys].sort(); if(y.length===1) return String(y[0]); const run=y.every((v,i)=>!i||v===y[i-1]+1); return run?`${y[0]}–${y[y.length-1]}`:y.join("·"); };
   const wImg={}; const wrLoad=src=>{ if(!src) return null; if(!wImg[src]){ const im=new Image(); im.onload=()=>{im.ok=1;}; im.src=src; wImg[src]=im; } return wImg[src]; };
@@ -4358,7 +4372,7 @@
     const rank=Object.values(byW).filter(x=>x.w).sort((a,b)=>b.n-a.n||a.first.localeCompare(b.first));
     const posters=Object.values(byW).filter(x=>x.w).sort((a,b)=>a.first.localeCompare(b.first));
     let min=0, miss=0; all.forEach(e=>{ const r=e.rt||(e.k==="공연"?(RT_W[e.w+"@"+e.s.slice(0,4)]||RT_W[e.w]):RT_D[e.s]); if(r) min+=r; else miss++; });
-    const th={}; perf.forEach(e=>{ if(e.pl) th[e.pl]=(th[e.pl]||0)+1; }); const theaters=Object.entries(th).sort((a,b)=>b[1]-a[1]);
+    const th={}; all.forEach(e=>{ if(e.pl) th[e.pl]=(th[e.pl]||0)+1; }); const theaters=Object.entries(th).sort((a,b)=>b[1]-a[1]);
     const mon=Array(12).fill(0); perf.forEach(e=>mon[+e.s.slice(5,7)-1]++);
     const bars=multi?Ys.map(y=>[String(y),perf.filter(e=>+e.s.slice(0,4)===y).length]):mon.map((v,i)=>[String(i+1),v]);
     const matinee=perf.filter(e=>e.tm&&e.tm<"17:00").length, night=perf.length-matinee;
@@ -4418,7 +4432,7 @@
     posters(c,t,D){ bgGlow(c,.6); kicker(c,`${D.yl} 만난 작품`,200,t); head(c,`${D.posters.length}편`,310,t);
       const n=D.posters.length, avH=CH-400-170; let cols=n<=4?2:n<=9?3:4, gap, w, h, rows; for(;;cols++){ gap=cols>5?18:36; w=(CW-144-gap*(cols-1))/cols; h=w*4/3; rows=Math.ceil(n/cols); if(rows*h+(rows-1)*gap<=avH||cols>=10) break; } const x0=(CW-(cols*w+(cols-1)*gap))/2, top=400+(avH-(rows*h+(rows-1)*gap))/2, stg=Math.min(.07,.5/n);
       D.posters.forEach((p,i)=>{ const a=seg(t,.18+i*stg,.42+i*stg); if(a<=0) return; const rw=Math.floor(i/cols), rem=n-(rows-1)*cols, x=x0+(i%cols)*(w+gap)+(rw===rows-1?(cols-rem)*(w+gap)/2:0), y=top+rw*(h+gap); c.save(); c.globalAlpha=a; c.translate(x+w/2,y+h/2-(1-a)*120); c.rotate(((i%2?1:-1)*(1+i%3))*Math.PI/180); c.shadowColor="rgba(0,0,0,.7)"; c.shadowBlur=40; c.shadowOffsetY=20; rr(c,-w/2,-h/2,w,h,12); c.fillStyle="#1a1613"; c.fill(); c.shadowColor="transparent"; c.clip(); cover(c,p.w.img,-w/2,-h/2,w,h,p.w.pos); c.restore(); }); },
-    hours(c,t,D){ bgPhoto(c,D.posters[D.posters.length-1]&&D.posters[D.posters.length-1].w,t); kicker(c,"백형훈과 보낸 시간",1330,t); const h=Math.floor(D.min/60), m=D.min%60, Z=240;
+    hours(c,t,D){ bgPhoto(c,wrBg?{img:wrBg.g,pos:wrBg.pos||"50% 30%"}:(D.posters[D.posters.length-1]&&D.posters[D.posters.length-1].w),t); kicker(c,"백형훈과 보낸 시간",1330,t); const h=Math.floor(D.min/60), m=D.min%60, Z=240;
       const [a,o]=up(t,.14), k=seg(t,.18,.64), hv=Math.round(h*k), mv=Math.round(m*k); c.save(); c.font=`500 ${Z}px ${F.latin}`; const wh=c.measureText(wn(hv)).width, wm=c.measureText(String(mv)).width; c.font=`${Math.round(Z*.26)}px ${F.name}`; const wu=c.measureText("시간").width; c.restore();
       let x=72; tx(c,wn(hv),x,1640+o,`500 ${Z}px ${F.latin}`,GOLD,"left",a); x+=wh+14; tx(c,"시간",x,1640+o,`${Math.round(Z*.26)}px ${F.name}`,INK,"left",a); x+=wu+36;
       if(m){ tx(c,String(mv),x,1640+o,`500 ${Z}px ${F.latin}`,GOLD,"left",a); tx(c,"분",x+wm+14,1640+o,`${Math.round(Z*.26)}px ${F.name}`,INK,"left",a); }
@@ -4524,8 +4538,22 @@
       :!miss.length?`<div class="wr-ok">도장 찍은 ${D.all.length}회 모두 티켓값을 적었어요. (무료 관극 포함)</div>`
       :`<div class="wr-miss-h">티켓값을 안 적은 회차 <b>${miss.length}</b> / ${D.all.length}</div><ul class="wr-miss">${miss.map(e=>`<li><span>${D.multi?e.s.slice(2,4)+". ":""}${fmtD(e.s)}${e.tm?" "+e.tm:""}</span>${esc(e.t)}</li>`).join("")}</ul>`;
     const av=new Set(wrScenes(Object.assign({},D))); document.getElementById("wrScenes").innerHTML=WR_SC.map(([id,nm,sub,fx])=>`<label class="wr-sw ${!fx&&!wrOff[id]&&!av.has(id)?"na":""}"><span class="nm">${nm}${sub?`<small>${sub}</small>`:""}</span><input type="checkbox" data-sc="${id}" ${wrOff[id]?"":"checked"} ${fx?"disabled":""}><span class="tg"></span></label>`).join("");
+    renderBg();
     wrPlay();
   }
+  function renderBg(){
+    document.getElementById("wrBgCur").innerHTML=(wrBg?`<img src="${esc(wrBg.g)}" style="object-position:${esc(wrBg.pos||"50% 30%")}" alt="">`:`<span class="mu">자동 (가장 최근에 본 작품 사진)</span>`)
+      +`<button type="button" class="wr-btn" data-bg="open">사진 고르기</button>`+(wrBg?`<button type="button" class="wr-btn" data-bg="auto">자동으로</button>`:"");
+  }
+  function fillBgGrid(){
+    const seenG=new Set(), L=archivePhotos().filter(p=>!seenG.has(p.g)&&seenG.add(p.g));
+    document.getElementById("wrBgGrid").innerHTML=L.map(p=>`<img loading="lazy" src="${esc(p.g)}" data-g="${esc(p.g)}" data-pos="${esc(p.pos||"50% 30%")}" style="object-position:${esc(p.pos||"50% 30%")}" class="${wrBg&&wrBg.g===p.g?"on":""}" alt="">`).join("");
+  }
+  document.getElementById("wrBgCur").addEventListener("click",e=>{ const b=e.target.closest("[data-bg]"); if(!b) return; const gr=document.getElementById("wrBgGrid");
+    if(b.dataset.bg==="open"){ if(gr.hidden){ fillBgGrid(); gr.hidden=false; } else gr.hidden=true; }
+    else { wrBg=null; WR.set("hrbg",null); gr.hidden=true; renderBg(); wrPlay(); } });
+  document.getElementById("wrBgGrid").addEventListener("click",e=>{ const im=e.target.closest("img[data-g]"); if(!im) return;
+    wrBg={g:im.dataset.g,pos:im.dataset.pos}; WR.set("hrbg",wrBg); e.currentTarget.hidden=true; renderBg(); wrPlay(); });
   document.getElementById("wrYears").addEventListener("click",e=>{ const b=e.target.closest("[data-y]"); if(!b) return; const y=+b.dataset.y; if(wrYs.includes(y)){ if(wrYs.length>1) wrYs=wrYs.filter(v=>v!==y); } else wrYs=[...wrYs,y].sort(); renderWrap(); });
   document.getElementById("wrNick").addEventListener("input",e=>{ WR.set("nick",e.target.value); });
   document.getElementById("wrNick").addEventListener("change",()=>wrPlay());
